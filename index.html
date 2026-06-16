@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FIFA World Cup 2026 - Real & Unique Squads</title>
+    <title>FIFA World Cup 2026 - 26 Players Pro Simulator</title>
     <style>
         :root {
             --bg-color: #0b0e14;
@@ -19,7 +19,6 @@
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-
         body { background-color: var(--bg-color); color: var(--text); padding: 20px; }
 
         header {
@@ -27,7 +26,6 @@
             background: linear-gradient(135deg, var(--primary), #4a0e17);
             border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
         }
-
         header h1 { font-size: 2.2rem; color: #fff; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 2px;}
         header p { color: #ffccd5; font-size: 1rem; }
 
@@ -42,11 +40,12 @@
             font-size: 1rem; font-weight: bold; border-radius: 6px; cursor: pointer;
             transition: all 0.3s ease; box-shadow: 0 4px 6px rgba(0,0,0,0.2);
         }
-
         button:hover { background-color: #a31c44; transform: translateY(-2px); }
         button:disabled { background-color: #444; color: #888; cursor: not-allowed; transform: none; }
         .btn-reset { background-color: #535a6b; }
         .btn-reset:hover { background-color: #6e7687; }
+        .btn-save { background-color: #238636; }
+        .btn-save:hover { background-color: #2ea043; }
 
         select {
             background-color: #0b0e14; color: var(--text); border: 1px solid var(--border);
@@ -65,10 +64,9 @@
             background-color: var(--card-bg); border: 1px solid var(--border);
             border-radius: 12px; padding: 20px; margin-bottom: 30px; display: none;
         }
-
         .management-section h2 { color: var(--accent); margin-bottom: 15px; text-transform: uppercase; }
 
-        .squad-container { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-height: 500px; overflow-y: auto; }
+        .squad-container { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-height: 600px; overflow-y: auto; }
         @media (max-width: 768px) { .squad-container { grid-template-columns: 1fr; } }
 
         .player-list { background: #0b0e14; padding: 10px; border-radius: 6px; border: 1px solid var(--border); }
@@ -76,9 +74,15 @@
         .player-row:last-child { border-bottom: none; }
         .player-row button { padding: 4px 8px; font-size: 0.75rem; }
 
-        .groups-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 40px; }
+        .layout-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 30px; }
+        @media (max-width: 1024px) { .layout-grid { grid-template-columns: 1fr; } }
+
+        .groups-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px; }
         .group-card { background-color: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 15px; }
         .group-card h3 { border-bottom: 2px solid var(--primary); padding-bottom: 5px; margin-bottom: 10px; color: var(--accent); text-align: center; }
+
+        .stats-panel { background-color: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 15px; height: max-content; }
+        .stats-panel h3 { color: var(--accent); border-bottom: 2px solid var(--accent); padding-bottom: 5px; margin-bottom: 15px; text-align: center; text-transform: uppercase; }
 
         table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; }
         th, td { padding: 8px; border-bottom: 1px solid var(--border); }
@@ -86,11 +90,16 @@
         .txt-right { text-align: right; }
         .fw-bold { font-weight: bold; }
 
+        .match-feed { background-color: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 30px; max-height: 400px; overflow-y: auto; display: none; }
+        .feed-item { background: #0b0e14; padding: 12px; border-radius: 6px; border: 1px solid var(--border); margin-bottom: 10px; font-size: 0.9rem; }
+        .feed-teams { display: flex; justify-content: space-between; font-weight: bold; font-size: 1rem; color: #fff; margin-bottom: 4px; }
+        .feed-scorers { font-size: 0.8rem; color: var(--accent); font-style: italic; }
+
         .bracket-wrapper { overflow-x: auto; padding: 40px 0; background-color: #0e121a; border-radius: 12px; border: 1px solid var(--border); margin-top: 40px; }
         .bracket-title { text-align: center; color: var(--accent); margin-bottom: 20px; font-size: 1.8rem; text-transform: uppercase; }
         .bracket { display: flex; justify-content: space-between; min-width: 1400px; padding: 0 20px; position: relative; }
         .round { display: flex; flex-direction: column; justify-content: space-around; width: 200px; position: relative; }
-        .matchup { display: flex; flex-direction: column; margin: 10px 0; background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.3); position: relative; }
+        .matchup { display: flex; flex-direction: column; margin: 10px 0; background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
 
         .slot { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; font-size: 0.85rem; height: 36px; }
         .slot:first-child { border-bottom: 1px solid var(--border); }
@@ -105,8 +114,8 @@
 <body>
 
     <header>
-        <h1>FIFA World Cup 2026 - Simulatore Realistico Completo</h1>
-        <p>48 Nazionali • Rose Uniche • Regole Antidisturbo per le Migliori Terze nei Sedicesimi</p>
+        <h1>FIFA World Cup 2026 - Simulatore Realistico Professionale</h1>
+        <p>48 Nazionali • Rose Realistiche da 26 Giocatori • Algoritmo Risultati Esatti & Marcatori basato su Ruolo e OVR</p>
     </header>
 
     <div id="status-display" class="status-banner"></div>
@@ -116,30 +125,53 @@
         <select id="user-team-select" onchange="selectUserTeam()">
             <option value="">-- Seleziona Squadra --</option>
         </select>
+        <button id="btn-save-squad" class="btn-save" onclick="saveSquad()" style="display:none;">Salva Formazione</button>
         <button id="btn-simulate-groups" onclick="simulateGroupStage()" disabled>Simula Gironi</button>
         <button id="btn-next-round" onclick="simulateNextRound()" disabled>Simula Turno Successivo</button>
-        <button class="btn-reset" onclick="resetAll()">Reset Totale</button>
+        <button class="btn-reset" onclick="resetAll()">Reset Torneo</button>
     </div>
 
     <div class="management-section" id="management-panel">
         <h2 id="management-title">Gestione Formazione</h2>
         <p style="margin-bottom: 15px; font-size: 0.95rem; color: var(--text-muted);">
-            Seleziona esattamente 11 titolari reali per massimizzare l'Overall della tua squadra!
+            Rosa di <b>26 giocatori caricata</b>. Sposta i giocatori per creare il tuo 11 ideale, poi clicca su <b>Salva Formazione</b> per sbloccare il torneo.
             <br><span id="squad-stats" style="color: var(--accent); font-weight: bold;">Titolari: 0/11 • Overall Medio: 0</span>
         </p>
         <div class="squad-container">
             <div>
-                <h3 style="color: #56d364; margin-bottom: 10px; font-size: 1rem;">Titolari (Max 11)</h3>
+                <h3 style="color: #56d364; margin-bottom: 10px; font-size: 1rem;">Titolari (Schiera esattamente 11 giocatori)</h3>
                 <div id="starters-list" class="player-list"></div>
             </div>
             <div>
-                <h3 style="color: var(--text-muted); margin-bottom: 10px; font-size: 1rem;">Panchina</h3>
+                <h3 style="color: var(--text-muted); margin-bottom: 10px; font-size: 1rem;">Panchina (Riserve)</h3>
                 <div id="bench-list" class="player-list"></div>
             </div>
         </div>
     </div>
 
-    <div class="groups-container" id="groups-grid"></div>
+    <div class="layout-grid">
+        <div class="groups-container" id="groups-grid"></div>
+        <div class="stats-panel">
+            <h3>⚽ Classifica Marcatori</h3>
+            <table id="scorers-table">
+                <thead>
+                    <tr>
+                        <th>Giocatore</th>
+                        <th>Squadra</th>
+                        <th class="txt-right">Gol</th>
+                    </tr>
+                </thead>
+                <tbody id="scorers-body">
+                    <tr><td colspan="3" style="text-align: center; color: var(--text-muted);">Nessun gol segnato</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="match-feed" id="group-matches-feed">
+        <h3 style="color: var(--accent); margin-bottom: 15px; text-transform: uppercase;">Tabellino Gare Gironi</h3>
+        <div id="feed-container"></div>
+    </div>
 
     <div class="bracket-wrapper">
         <div class="bracket-title">Fase a Eliminazione Diretta</div>
@@ -162,332 +194,99 @@
     </div>
 
 <script>
+const genericRoles = {
+    POR: ["Portiere Tit", "Secondo Portiere", "Terzo Portiere"],
+    DIF: ["Centrale Uno", "Centrale Due", "Terzino Destro", "Terzino Sinistro", "Centrale Riserva", "Terzino Riserva Uno", "Terzino Riserva Due", "Centrale Giovane"],
+    CEN: ["Regista", "Incontrista", "Mezzala Destra", "Mezzala Sinistra", "Trequartista", "Mediano Riserva", "Centrocampista Box-to-Box", "Centrocampista Creativo"],
+    ATT: ["Punta Centrale", "Ala Destra", "Ala Sinistra", "Centravanti Riserva", "Seconda Punta", "Ala Sostituto One", "Attaccante di Peso"]
+};
+
 const uniqueSquadsDatabase = {
-    "Messico": {
-        POR: ["Guillermo Ochoa", "Luis Malagón", "Julio González"],
-        DIF: ["Johan Vásquez", "César Montes", "Jorge Sánchez", "Gerardo Arteaga", "Israel Reyes", "Bryan González", "Jesus Orozco", "Alan Mozo"],
-        CEN: ["Edson Álvarez", "Luis Chávez", "Erick Sánchez", "Orbelín Pineda", "Luis Romo", "Charly Rodríguez", "Marcel Ruiz", "Jordi Cortizo", "Fidel Ambríz"],
-        ATT: ["Santiago Giménez", "Henry Martín", "Julian Quiñones", "Hirving Lozano", "Uriel Antuna", "Cesar Huerta"]
-    },
-    "Sudafrica": {
-        POR: ["Ronwen Williams", "Veli Mothwa", "Ricardo Goss"],
-        DIF: ["Khuliso Mudau", "Aubrey Modiba", "Mothobi Mvala", "Grant Kekana", "Nkosinathi Sibisi", "Tapelo Xoki", "Thapelo Morena", "Siyanda Xulu"],
-        CEN: ["Teboho Mokoena", "Sphephelo Sithole", "Thabang Monare", "Jayden Adams", "Bathusi Aubaas", "Patrick Maswanganyi", "Themba Zwane", "Mlungisi Ndlandla", "Ndabayithethwa Ndlondlo"],
-        ATT: ["Percy Tau", "Evidence Makgopa", "Mihlali Mayambela", "Iqraam Rayners", "Oswin Appollis", "Elias Mokwana"]
-    },
-    "Corea del Sud": {
-        POR: ["Jo Hyeon-woo", "Song Bum-keun", "Lee Chang-geun"],
-        DIF: ["Kim Min-jae", "Kim Young-gwon", "Kim Jin-su", "Seol Young-woo", "Cho Hyun-taek", "Kwon Kyung-won", "Kim Moon-hwan", "Park Ji-soo"],
-        CEN: ["Lee Kang-in", "Hwang In-beom", "Lee Jae-sung", "Hong Hyun-seok", "Paik Seung-ho", "Park Yong-woo", "Jeong Woo-yeong", "Um Won-sang", "Lee Dong-gyeong"],
-        ATT: ["Son Heung-min", "Hwang Hee-chan", "Cho Gue-sung", "Oh Hyeon-gyu", "Joo Min-kyu", "Yang Min-hyuk"]
-    },
-    "Rep. Ceca": {
-        POR: ["Jindřich Staněk", "Matej Kovář", "Vítězslav Jaroš"],
-        DIF: ["Tomáš Holeš", "Ladislav Krejčí", "David Zima", "Vladimír Coufal", "David Douděra", "Martin Vitík", "Robin Hranáč", "David Jurásek"],
-        CEN: ["Tomáš Souček", "Antonín Barák", "Lukáš Provod", "Michal Sadílek", "Ondřej Lingr", "Pavel Šulc", "Václav Černý", "Matej Jurásek", "Alex Král"],
-        ATT: ["Patrik Schick", "Jan Kuchta", "Adam Hložek", "Tomáš Chorý", "Mojmír Chytil", "Václav Jurečka"]
-    },
-    "Canada": {
-        POR: ["Maxime Crépeau", "Dayne St. Clair", "Tom McGill"],
-        DIF: ["Alphonso Davies", "Alistair Johnston", "Kamal Miller", "Moïse Bombito", "Derek Cornelius", "Richie Laryea", "Joel Waterman", "Kyle Hiebert"],
-        CEN: ["Stephen Eustáquio", "Ismaël Koné", "Jonathan Osorio", "Samuel Piette", "Mathieu Choinière", "Ali Ahmed", "Liam Fraser", "Russell Teibert", "Mark-Anthony Kaye"],
-        ATT: ["Jonathan David", "Cyle Larin", "Tajon Buchanan", "Liam Millar", "Jacob Shaffelburg", "Iké Ugbo"]
-    },
-    "Bosnia ed Erzegovina": {
-        POR: ["Nikola Vasilj", "Kenan Pirić", "Osman Hadžikić"],
-        DIF: ["Sead Kolašinac", "Anel Ahmedhodžić", "Dennis Hadžikadunić", "Jusuf Gazibegović", "Amar Dedić", "Nihad Mujakić", "Stjepan Radeljić", "Tarik Muharemović"],
-        CEN: ["Rade Krunić", "Benjamin Tahirović", "Haris Hajradinović", "Denis Huseinbašić", "Armin Gigović", "Ivan Bašić", "Dario Šarić", "Dal Varešanović", "Amar Rahmanović"],
-        ATT: ["Edin Džeko", "Ermedin Demirović", "Haris Tabaković", "Said Hamulić", "Nemanja Bilbija", "Luka Menalo"]
-    },
-    "Qatar": {
-        POR: ["Meshaal Barsham", "Salah Zakaria", "Saad Al-Sheeb"],
-        DIF: ["Lucas Mendes", "Boualem Khoukhi", "Pedro Miguel", "Al-Mahdi Ali", "Tarek Salman", "Homam Ahmed", "Sultan Al-Brake", "Bassam Al-Rawi"],
-        CEN: ["Akram Afif", "Abdulaziz Hatem", "Ahmed Fathy", "Jassem Gaber", "Mohammed Waad", "Mostafa Meshaal", "Karim Boudiaf", "Ali Asad", "Abdullah Al-Ahrak"],
-        ATT: ["Almoez Ali", "Hassan Al-Haydos", "Yusuf Abdurisag", "Ahmed Alaaeldin", "Khalid Muneer", "Ismaeel Mohammad"]
-    },
-    "Svizzera": {
-        POR: ["Yann Sommer", "Gregor Kobel", "Yvon Mvogo"],
-        DIF: ["Manuel Akanji", "Fabian Schär", "Ricardo Rodríguez", "Silvan Widmer", "Leonidas Stergiou", "Cedric Zesiger", "Nico Elvedi", "Filip Ugrinic"],
-        CEN: ["Granit Xhaka", "Remo Freuler", "Denis Zakaria", "Michel Aebischer", "Vincent Sierro", "Xherdan Shaqiri", "Ardon Jashari", "Fabian Rieder", "Uran Bislimi"],
-        ATT: ["Breel Embolo", "Dan Ndoye", "Ruben Vargas", "Zeki Amdouni", "Kwadwo Duah", "Noah Okafor"]
-    },
-    "Brasile": {
-        POR: ["Alisson Becker", "Ederson", "Bento"],
-        DIF: ["Marquinhos", "Gabriel Magalhães", "Éder Militão", "Danilo", "Guilherme Arana", "Lucas Beraldo", "Bremer", "Yan Couto"],
-        CEN: ["Bruno Guimarães", "Lucas Paquetá", "Douglas Luiz", "João Gomes", "Andreas Pereira", "Ederson dos Santos", "André", "Casemiro", "Gerson"],
-        ATT: ["Vinicius Junior", "Rodrygo", "Endrick", "Raphinha", "Gabriel Martinelli", "Savinho"]
-    },
-    "Marocco": {
-        POR: ["Yassine Bounou", "Munir Mohamedi", "El Mehdi Benabid"],
-        DIF: ["Achraf Hakimi", "Nayef Aguerd", "Romain Saïss", "Noussair Mazraoui", "Yahia Attiyat Allah", "Chadi Riad", "Abdel Abqar", "Achraf Dari"],
-        CEN: ["Sofyan Amrabat", "Azzedine Ounahi", "Bilal El Khannouss", "Brahim Díaz", "Amine Harit", "Ismael Saibari", "Amir Richardson", "Oussama El Azzouzi", "Selim Amallah"],
-        ATT: ["Hakim Ziyech", "Youssef En-Nesyri", "Soufiane Rahimi", "Ayoub El Kaabi", "Amine Adli", "Ilias Akhomach"]
-    },
-    "Haiti": {
-        POR: ["Johny Placide", "Alexandre Pierre", "Josué Duverger"],
-        DIF: ["Carlens Arcus", "Jean-Kévin Duverne", "Ricardo Adé", "Alex Christian", "Garissone Innocent", "Hannes Delcroix", "Stéphane Lambese", "Wilguens Paugain"],
-        CEN: ["Danley Jean Jacques", "Jean Bellegarde", "Bryan Alceus", "Leverton Pierre", "Carl Sainte", "Steeven Saba", "Muthala Pierre", "Josué Casimir", "Louicius Deedson"],
-        ATT: ["Frantzdy Pierrot", "Duckens Nazon", "Louicius Guerrier", "Wilson Isidor", "Lenny Joseph", "Mickaël Fortuné"]
-    },
-    "Scozia": {
-        POR: ["Angus Gunn", "Zander Clark", "Liam Kelly"],
-        DIF: ["Andrew Robertson", "Kieran Tierney", "Jack Hendry", "Ryan Porteous", "Scott McKenna", "Anthony Ralston", "Grant Hanley", "Greg Taylor"],
-        CEN: ["Scott McTominay", "John McGinn", "Billy Gilmour", "Callum McGregor", "Kenny McLean", "Stuart Armstrong", "Ryan Christie", "Lewis Ferguson", "John Souttar"],
-        ATT: ["Che Adams", "Lawrence Shankland", "Lyndon Dykes", "Ben Doak", "James Forrest", "Tommy Conway"]
-    },
-    "Stati Uniti": {
-        POR: ["Matt Turner", "Ethan Horvath", "Sean Johnson"],
-        DIF: ["Antonee Robinson", "Tim Ream", "Chris Richards", "Joe Scally", "Miles Robinson", "Cameron Carter-Vickers", "Mark McKenzie", "Kristoffer Lund"],
-        CEN: ["Weston McKennie", "Tyler Adams", "Yunus Musah", "Gio Reyna", "Johnny Cardoso", "Malik Tillman", "Luca de la Torre", "Brenden Aaronson", "Timothy Tillman"],
-        ATT: ["Christian Pulisic", "Folarin Balogun", "Timothy Weah", "Ricardo Pepi", "Josh Sargent", "Haji Wright"]
-    },
-    "Paraguay": {
-        POR: ["Carlos Coronel", "Santiago Rojas", "Alfredo Aguilar"],
-        DIF: ["Gustavo Gómez", "Omar Alderete", "Junior Alonso", "Fabian Balbuena", "Santiago Arzamendia", "Iván Ramírez", "Matías Espinoza", "Gustavo Velázquez"],
-        CEN: ["Mathías Villasanti", "Andrés Cubas", "Diego Gómez", "Richard Sánchez", "Kaku Romero", "Gastón Giménez", "Alejandro Romero", "Matías Rojas", "Damian Bobadilla"],
-        ATT: ["Miguel Almirón", "Julio Enciso", "Adam Bareiro", "Alex Arce", "Ramón Sosa", "Derlis González"]
-    },
-    "Australia": {
-        POR: ["Mathew Ryan", "Joe Gauci", "Lawrence Thomas"],
-        DIF: ["Harry Souttar", "Kye Rowles", "Aziz Behich", "Gethin Jones", "Jordi Bos", "Cameron Burgess", "Lewis Miller", "Thomas Deng"],
-        CEN: ["Jackson Irvine", "Connor Metcalfe", "Keanu Baccus", "Riley McGree", "Aiden O'Neill", "Ajdin Hrustic", "Cameron Devlin", "Denis Genreau", "Patrick Yazbek"],
-        ATT: ["Craig Goodwin", "Mitchell Duke", "Martin Boyle", "Kusini Yengi", "Nestory Irankunda", "Samuel Silvera"]
-    },
-    "Turchia": {
-        POR: ["Mert Günok", "Uğurcan Çakır", "Altay Bayındır"],
-        DIF: ["Merih Demiral", "Abdülkerim Bardakcı", "Ferdi Kadıoğlu", "Zeki Çelik", "Samet Akaydin", "Ahmetcan Kaplan", "Mert Müldür", "Kaan Ayhan"],
-        CEN: ["Hakan Çalhanoğlu", "Orkun Kökçü", "Arda Güler", "Salih Özcan", "İsmail Yüksek", "Okay Yokuşlu", "İrfan Can Kahveci", "Yusuf Yazıcı", "Kerem Aktürkoğlu"],
-        ATT: ["Barış Alper Yılmaz", "Kenan Yıldız", "Semih Kılıçsoy", "Cenk Tosun", "Enes Ünal", "Bertuğ Yıldırım"]
-    },
-    "Germania": {
-        POR: ["Marc-André ter Stegen", "Manuel Neuer", "Oliver Baumann"],
-        DIF: ["Antonio Rüdiger", "Jonathan Tah", "Joshua Kimmich", "David Raum", "Nico Schlotterbeck", "Waldemar Anton", "Maximilian Mittelstädt", "Benjamin Henrichs"],
-        CEN: ["Florian Wirtz", "Jamal Musiala", "Ilkay Gündogan", "Toni Kroos", "Robert Andrich", "Pascal Groß", "Aleksandar Pavlović", "Chris Führich", "Leroy Sané"],
-        ATT: ["Kai Havertz", "Niclas Füllkrug", "Thomas Müller", "Deniz Undav", "Maximilian Beier", "Serge Gnabry"]
-    },
-    "Curaçao": {
-        POR: ["Eloy Room", "Trevor Doornbusch", "Tyrick Bodak"],
-        DIF: ["Cuco Martina", "Roshon van Eijma", "Jurien Gaari", "Sherel Floranus", "Justin Ogenia", "Juriën Gaari", "Bradley Martis", "Suriël M构造"],
-        CEN: ["Vurnon Anita", "Leandro Bacuna", "Juninho Bacuna", "Kevin Felida", "Godfried Roemeratoe", "Roly Bonevacia", "Nathangelo Markelo", "Kenji Gorré", "Jearl Margaritha"],
-        ATT: ["Rangelo Janga", "Gervane Kastaneer", "Brandley Kuwas", "Jeremy Antonisse", "Rayvien Rosario", "Charlison Benschop"]
-    },
-    "Costa d'Avorio": {
-        POR: ["Yahia Fofana", "Badra Ali Sangaré", "Charles Folly"],
-        DIF: ["Evan Ndicka", "Odilon Kossounou", "Ousmane Diomande", "Wilfried Singo", "Gislain Konan", "Willy Boly", "Ismaël Diallo", "Emmanuel Agbadu"],
-        CEN: ["Franck Kessié", "Seko Fofana", "Ibrahim Sangaré", "Jean Michaël Seri", "Simon Adingra", "Jeremie Boga", "Oumar Diakité", "Idrissa Doumbia", "Lazare Amani"],
-        ATT: ["Sébastien Haller", "Karim Konaté", "Nicolas Pépé", "Christian Kouamé", "Max Gradel", "Jonathan Bamba"]
-    },
-    "Ecuador": {
-        POR: ["Alexander Domínguez", "Hernán Galíndez", "Moises Ramírez"],
-        DIF: ["Piero Hincapié", "Willian Pacho", "Félix Torres", "Angelo Preciado", "Pervis Estupiñán", "Joel Ordóñez", "Layan Loor", "Andrés Micolta"],
-        CEN: ["Moisés Caicedo", "Kendry Páez", "Carlos Gruezo", "Alan Franco", "João Ortiz", "Angel Mena", "John Yeboah", "Jérémy Sarmiento", "Alan Minda"],
-        ATT: ["Enner Valencia", "Kevin Rodríguez", "Jordy Caicedo", "Michael Estrada", "Leonardo Campana", "Gonzalo Plata"]
-    },
-    "Olanda": {
-        POR: ["Bart Verbruggen", "Mark Flekken", "Justin Bijlow"],
-        DIF: ["Virgil van Dijk", "Nathan Aké", "Stefan de Vrij", "Denzel Dumfries", "Jeremie Frimpong", "Matthijs de Ligt", "Micky van de Ven", "Daley Blind"],
-        CEN: ["Frenkie de Jong", "Tijjani Reijnders", "Xavi Simons", "Jerdy Schouten", "Joey Veerman", "Georginio Wijnaldum", "Ryan Gravenberch", "Teun Koopmeiners", "Quintten Timber"],
-        ATT: ["Memphis Depay", "Cody Gakpo", "Wout Weghorst", "Donyell Malen", "Brian Brobbey", "Steven Bergwijn"]
-    },
-    "Giappone": {
-        POR: ["Zion Suzuki", "Keisuke Osako", "Kosei Tani"],
-        DIF: ["Takehiro Tomiyasu", "Ko Itakura", "Hiroki Ito", "Yukinari Sugawara", "Koki Machida", "Shogo Taniguchi", "Seiya Maikuma", "Daiki Hashioka"],
-        CEN: ["Wataru Endo", "Hidemasa Morita", "Takefusa Kubo", "Kaoru Mitoma", "Daichi Kamada", "Ritsu Doan", "Takumi Minamino", "Ao Tanaka", "Yuki Soma"],
-        ATT: ["Ayase Ueda", "Takuma Asano", "Koki Ogawa", "Mao Hosoya", "Kyogo Furuhashi", "Daizen Maeda"]
-    },
-    "Svezia": {
-        POR: ["Robin Olsen", "Viktor Johansson", "Kristoffer Nordfeldt"],
-        DIF: ["Victor Lindelöf", "Isak Hien", "Carl Starfelt", "Ludwig Augustinsson", "Emil Krafth", "Linus Wahlqvist", "Gabriel Gudmundsson", "Samuel Dahl"],
-        CEN: ["Dejan Kulusevski", "Jens Cajuste", "Hugo Larsson", "Mattias Svanberg", "Samuel Gustafson", "Anton Salétros", "Emil Forsberg", "Sebastian Nanasi", "Yasin Ayari"],
-        ATT: ["Viktor Gyökeres", "Alexander Isak", "Anthony Elanga", "Gustaf Nilsson", "Jacob Ondrejka", "Ken Sema"]
-    },
-    "Tunisia": {
-        POR: ["Aymen Dahmen", "Bechir Ben Saïd", "Mouez Hassen"],
-        DIF: ["Montassar Talbi", "Yassine Meriah", "Ali Abdi", "Yan Valery", "Wajdi Kechrida", "Dylan Bronn", "Alaa Ghram", "Hamza Jelassi"],
-        CEN: ["Ellyes Skhiri", "Aïssa Laïdouni", "Mohamed Ali Ben Romdhane", "Hamza Rafia", "Anis Ben Slimane", "Sayfallah Ltaief", "Houssem Tka", "Samj Bouraoui", "Bassem Srarfi"],
-        ATT: ["Youssef Msakni", "Elias Achouri", "Sayfallah Ltaief", "Seifeddine Jaziri", "Haythem Jouini", "Ruan Chnihi"]
-    },
-    "Belgio": {
-        POR: ["Koen Casteels", "Thomas Kaminski", "Matz Sels"],
-        DIF: ["Wout Faes", "Jan Vertonghen", "Zeno Debast", "Timothy Castagne", "Thomas Meunier", "Arthur Theate", "Maxim De Cuyper", "Ameen Al-Dakhil"],
-        CEN: ["Kevin De Bruyne", "Amadou Onana", "Orel Mangala", "Youri Tielemans", "Arthur Vermeeren", "Charles De Ketelaere", "Yannick Carrasco", "Aster Vranckx", "Alexis Saelemaekers"],
-        ATT: ["Romelu Lukaku", "Jeremy Doku", "Leandro Trossard", "Lois Openda", "Dodi Lukebakio", "Johan Bakayoko"]
-    },
-    "Egitto": {
-        POR: ["Mohamed El Shenawy", "Mostafa Shobeir", "Mohamed Awad"],
-        DIF: ["Mohamed Abdelmonem", "Ahmed Hegazi", "Rami Rabia", "Mohamed Hany", "Mohamed Hamdi", "Ahmed Ramadan", "Omar Kamal", "Khaled Sobhi"],
-        CEN: ["Marwan Attia", "Hamdi Fathi", "Emam Ashour", "Mohamed Elneny", "Ahmed Sayed Zizo", "Nasser Maher", "Mahmoud Trezeguet", "Mustafa Fathi", "Akram Tawfik"],
-        ATT: ["Mohamed Salah", "Mostafa Mohamed", "Omar Marmoush", "Mohamed Sherif", "Ahmed Hassan Koka", "Osama Faisal"]
-    },
-    "Iran": {
-        POR: ["Alireza Beiranvand", "Payam Niazmand", "Hossein Hosseini"],
-        DIF: ["Shojae Khalilzadeh", "Hossein Kanaani", "Milad Mohammadi", "Ramin Rezaeian", "Saman Fallah", "Saleh Hardani", "Abolfazl Jalali", "Amin Hazbavi"],
-        CEN: ["Saman Ghoddos", "Saeid Ezatolahi", "Alireza Jahanbakhsh", "Mohammad Mohebi", "Omid Noorafkan", "Mehdi Torabi", "Ali Gholizadeh", "Rouzbeh Cheshmi", "Eslam Hardani"],
-        ATT: ["Mehdi Taremi", "Sardar Azmoun", "Shahriyar Moghanlou", "Allahyar Sayyadmanesh", "Reza Asadi", "Mehdi Ghayedi"]
-    },
-    "Nuova Zelanda": {
-        POR: ["Oliver Sail", "Max Crocombe", "Alex Paulsen"],
-        DIF: ["Michael Boxall", "Liberato Cacace", "Tommy Smith", "Nando Pijnaker", "Tyler Bindon", "Tim Payne", "Dalton Wilkins", "Finn Surman"],
-        CEN: ["Matthew Garbett", "Sarpreet Singh", "Joe Bell", "Marko Stamenic", "Clayton Lewis", "Elijah Just", "Callum McCowatt", "Alex Rufer", "Ben Old"],
-        ATT: ["Chris Wood", "Kosta Barbarouses", "Ben Waine", "Max Mata", "Logan Rogerson", "Alex Greive"]
-    },
-    "Spagna": {
-        POR: ["Unai Simón", "David Raya", "Álex Remiro"],
-        DIF: ["Aymeric Laporte", "Robin Le Normand", "Dani Carvajal", "Alejandro Grimaldo", "Marc Cucurella", "Dani Vivian", "Jesús Navas", "Pau Cubarsí"],
-        CEN: ["Rodri", "Pedri", "Fabian Ruiz", "Dani Olmo", "Martin Zubimendi", "Mikel Merino", "Alex Baena", "Fermín López", "Gavi"],
-        ATT: ["Lamine Yamal", "Nico Williams", "Alvaro Morata", "Joselu", "Mikel Oyarzabal", "Ferran Torres"]
-    },
-    "Capo Verde": {
-        POR: ["Vozinha", "Dylan Silva", "Marcio Rosa"],
-        DIF: ["Logan Costa", "Roberto Lopes", "Stopira", "Dylan Tavares", "Steven Moreira", "Diney Borges", "Pico Lopes", "Ianique Tavares"],
-        CEN: ["Jamiro Monteiro", "Kevin Pina", "Kenny Rocha", "Patrick Andrade", "Deroy Duarte", "Cuca", "Laros Duarte", "João Paulo", "Telmo Arcanjo"],
-        ATT: ["Ryan Mendes", "Bebé", "Garry Rodrigues", "Jovane Cabral", "Bryan Teixeira", "Gilson Benchimol"]
-    },
-    "Arabia Saudita": {
-        POR: ["Mohammed Al-Owais", "Yassine Bono", "Ahmed Al-Kassar"],
-        DIF: ["Ali Lajami", "Ali Al-Bulaihi", "Saud Abdulhamid", "Yasir Al-Shahrani", "Hassan Tambakti", "Rayane Hamidou", "Abdulelah Al-Amri", "Moteb Al-Harbi"],
-        CEN: ["Mohamed Kanno", "Abdullah Otayf", "Faisal Al-Ghamdi", "Abdulelah Al-Malki", "Musab Al-Juwayr", "Sami Al-Najei", "Salem Al-Dawsari", "Abdulrahman Ghareeb", "Aiman Yahya"],
-        ATT: ["Firas Al-Buraikan", "Saleh Al-Shehri", "Abdullah Radif", "Mohammed Maran", "Haitham Asiri", "Talal Haji"]
-    },
-    "Uruguay": {
-        POR: ["Sergio Rochet", "Santiago Mele", "Franco Israel"],
-        DIF: ["Ronald Araújo", "José María Giménez", "Mathías Olivera", "Matías Viña", "Guillermo Varela", "Sebastian Cáceres", "Nahitan Nández", "Lucas Olaza"],
-        CEN: ["Federico Valverde", "Rodrigo Bentancur", "Manuel Ugarte", "Nicolás di la Cruz", "Giorgian di Arrascaeta", "Agustín Canobbio", "Brian Rodríguez", "Emiliano Martínez", "Cesar Araujo"],
-        ATT: ["Darwin Núñez", "Luis Suárez", "Facundo Pellistri", "Maximiliano Araújo", "Cristian Olivera", "Luciano Rodríguez"]
-    },
-    "Francia": {
-        POR: ["Mike Maignan", "Brice Samba", "Alphonse Areola"],
-        DIF: ["William Saliba", "Dayot Upamecano", "Ibrahima Konaté", "Theo Hernandez", "Jules Koundé", "Benjamin Pavard", "Jonathan Clauss", "Ferland Mendy"],
-        CEN: ["Aurélien Tchouaméni", "Eduardo Camavinga", "N'Golo Kanté", "Adrien Rabiot", "Antoine Griezmann", "Warren Zaïre-Emery", "Youssouf Fofana", "Matteo Guendouzi", "Michael Olise"],
-        ATT: ["Kylian Mbappé", "Ousmane Dembélé", "Marcus Thuram", "Olivier Giroud", "Randal Kolo Muani", "Bradley Barcola"]
-    },
-    "Senegal": {
-        POR: ["Édouard Mendy", "Mory Diaw", "Seny Dieng"],
-        DIF: ["Kalidou Koulibaly", "Abdou Diallo", "Moussa Niakhaté", "Ismail Jakobs", "Formose Mendy", "Abdoulaye Seck", "Mikayil Faye", "Faliou Diagne"],
-        CEN: ["Idrissa Gueye", "Lamine Camara", "Pape Matar Sarr", "Nampalys Mendy", "Pathé Ciss", "Pape Gueye", "Cheikhou Kouyaté", "Habib Diarra", "Ibrahima Sissoko"],
-        ATT: ["Sadio Mané", "Ismaïla Sarr", "Nicolas Jackson", "Iliman Ndiaye", "Habib Diallo", "Boulaye Dia"]
-    },
-    "Iraq": {
-        POR: ["Jalal Hassan", "Ahmed Basil", "Fahad Talib"],
-        DIF: ["Rebin Sulaka", "Saad Natiq", "Hussein Ali", "Merdhas Doski", "Zaid Tahseen", "Ali Adnan", "Mustafa Saadoon", "Frans Putros"],
-        CEN: ["Amir Al-Ammari", "Osama Rashid", "Zidane Iqbal", "Ibrahim Bayesh", "Youssef Amyn", "Bashar Resan", "Safaa Hadi", "Montader Madjed", "Ali Jasim"],
-        ATT: ["Aymen Hussein", "Mohanad Ali", "Ali Al-Hamadi", "Pashang Abdulla", "Aso Rostam", "Hammadi Ahmed"]
-    },
-    "Norvegia": {
-        POR: ["Ørjan Nyland", "Egil Selvik", "Mathias Dyngeland"],
-        DIF: ["Leo Østigård", "Kristoffer Ajer", "Julian Ryerson", "Andreas Hanche-Olsen", "Marcus Pedersen", "David Wolfe", "Stian Gregersen", "Jesper Daland"],
-        CEN: ["Martin Ødegaard", "Patrick Berg", "Sander Berge", "Kristian Thorstvedt", "Hugo Vetlesen", "Aron Dønnum", "Antonio Nusa", "Oscar Bobb", "Morton Thorsby"],
-        ATT: ["Erling Haaland", "Alexander Sørloth", "Jørgen Strand Larsen", "Bard Finne", "Osame Sahraoui", "Andreas Schjelderup"]
-    },
-    "Argentina": {
-        POR: ["Emiliano Martínez", "Gerónimo Rulli", "Walter Benítez"],
-        DIF: ["Cristian Romero", "Nicolás Otamendi", "Lisandro Martínez", "Nahuel Molina", "Nicolás Tagliafico", "Gonzalo Montiel", "Marcos Acuña", "Lucas Martínez Quarta"],
-        CEN: ["Rodrigo De Paul", "Enzo Fernández", "Alexis Mac Allister", "Leandro Paredes", "Giovani Lo Celso", "Exequiel Palacios", "Guido Rodríguez", "Valentin Carboni", "Thiago Almada"],
-        ATT: ["Lionel Messi", "Lautaro Martínez", "Julian Álvarez", "Ángel Di María", "Alejandro Garnacho", "Nicolas González"]
-    },
-    "Algeria": {
-        POR: ["Anthony Mandrea", "Alexandre Oukidja", "Oussama Benbot"],
-        DIF: ["Aissa Mandi", "Ramy Bensebaini", "Rayyan Aït-Nouri", "Youcef Atal", "Mohamed Tougai", "Kevin Guitoun", "Jaouen Hadjam", "Zineddine Belaid"],
-        CEN: ["Ismaël Bennacer", "Houssem Aouar", "Ramiz Zerrouki", "Nabil Bentaleb", "Hicham Boudaoui", "Farares Chaïbi", "Yassine Benzia", "Sofiane Feghouli", "Himad Abdelli"],
-        ATT: ["Riyad Mahrez", "Baghdad Bounedjah", "Amine Gouiri", "Said Benrahma", "Mohamed Amoura", "Islam Slimani"]
-    },
-    "Austria": {
-        POR: ["Patrick Pentz", "Heinz Lindner", "Niklas Hedl"],
-        DIF: ["Kevin Danso", "Max Wöber", "Stefan Posch", "Philipp Lienhart", "Gernot Trauner", "Phillipp Mwene", "Leopold Querfeld", "Flavius Daniliuc"],
-        CEN: ["Marcel Sabitzer", "Konrad Laimer", "Christoph Baumgartner", "Florian Grillitsch", "Nicolas Seiwald", "Patrick Wimmer", "Romano Schmid", "Alexander Prass", "Matthias Seidl"],
-        ATT: ["Michael Gregoritsch", "Marko Arnautović", "Junior Adamu", "Andreas Weimann", "Maximilian Entrup", "Marco Grüll"]
-    },
-    "Giordania": {
-        POR: ["Yazeed Abulaila", "Abdallah Al-Fakhouri", "Ahmad Al-Juaidi"],
-        DIF: ["Yazan Al-Arab", "Abdallah Nasib", "Salem Al-Ajalin", "Ehsan Haddad", "Bara' Marei", "Feras Shelbaieh", "Husam Abu Dahab", "Mohammad Abu Hachich"],
-        CEN: ["Nizar Al-Rashdan", "Noor Al-Rawabdeh", "Musa Al-Taamari", "Mahmoud Al-Mardi", "Ali Olwan", "Rajaei Ayed", "Ibrahim Sadeh", "Saleh Rateb", "Anas Al-Awadat"],
-        ATT: ["Yazan Al-Naimat", "Hamza Al-Dardour", "Reziq Bani Hani", "Ali Al-Azaizeh", "Abdallah Al-Attar", "Mohammad Abu Zrayq"]
-    },
-    "Portogallo": {
-        POR: ["Diogo Costa", "José Sá", "Rui Patrício"],
-        DIF: ["Rúben Dias", "António Silva", "Gonçalo Inácio", "João Cancelo", "Nuno Mendes", "Diogo Dalot", "Pepe", "Nélson Semedo"],
-        CEN: ["Bruno Fernandes", "Bernardo Silva", "Vitinha", "João Palhinha", "João Neves", "Otávio", "Danilo Pereira", "Ruben Neves", "Matheus Nunes"],
-        ATT: ["Cristiano Ronaldo", "Rafael Leão", "João Félix", "Gonçalo Ramos", "Diogo Jota", "Francisco Conceição"]
-    },
-    "RD del Congo": {
-        POR: ["Lionel Mpasi", "Dimitry Bertaud", "Rocky Bushiri"],
-        DIF: ["Chancel Mbemba", "Dylan Batubinsika", "Arthur Masuaku", "Gedeon Kalulu", "Henoc Inonga", "Joris Kayembe", "Rocky Bushiri", "Brian Bayeye"],
-        CEN: ["Samuel Moutoussamy", "Charles Pickel", "Gael Kakuta", "Meschack Elia", "Theo Bongonda", "Yoane Wissa", "Edo Kayembe", "Aaron Tshibola", "Grady Diangana"],
-        ATT: ["Cedric Bakambu", "Simon Banza", "Fiston Mayele", "Silas Katompa", "Aldo Kalulu", "Benik Afobe"]
-    },
-    "Uzbekistan": {
-        POR: ["Utkir Yusupov", "Abduvohid Nematov", "Botirali Ergashev"],
-        DIF: ["Abdukodir Khusanov", "Rustam Ashurmatov", "Husniddin Aliqulov", "Farrukh Sayfiev", "Sherzod Nasrullaev", "Muhammadkodir Hamraliev", "Saiakbar Muhammadiev", "Dilshod Saitov"],
-        CEN: ["Otabek Shukurov", "Odiljon Hamrobekov", "Jaloliddin Masharipov", "Abbosbek Fayzullaev", "Oston Urunov", "Jamshid Iskanderov", "Diyor Kholmatov", "Azizbek Turgunboev", "Hojimat Erkinov"],
-        ATT: ["Eldor Shomurodov", "Igor Sergeev", "Jasur Yakhshiboev", "Bobur Abdikholikov", "Azizbek Amonov", "Otabek Jumanazarov"]
-    },
-    "Colombia": {
-        POR: ["Camilo Vargas", "David Ospina", "Álvaro Montero"],
-        DIF: ["Davinson Sánchez", "Carlos Cuesta", "Jhon Lucumí", "Daniel Muñoz", "Johan Mojica", "Santiago Arias", "Yerry Mina", "Deiver Machado"],
-        CEN: ["James Rodríguez", "Luis Díaz", "Jefferson Lerma", "Richard Ríos", "Jhon Arias", "Mateus Uribe", "Juan Fernando Quintero", "Kevin Castaño", "Jorge Carrascal"],
-        ATT: ["Jhon Córdoba", "Rafael Santos Borré", "Luis Sinisterra", "Jhon Durán", "Miguel Borja", "Yaser Asprilla"]
-    },
-    "Inghilterra": {
-        POR: ["Jordan Pickford", "Aaron Ramsdale", "Dean Henderson"],
-        DIF: ["John Stones", "Marc Guéhi", "Kyle Walker", "Kieran Trippier", "Joe Gomez", "Lewis Dunk", "Ezri Konsa", "Luke Shaw"],
-        CEN: ["Jude Bellingham", "Declan Rice", "Cole Palmer", "Phil Foden", "Trent Alexander-Arnold", "Conor Gallagher", "Kobbie Mainoo", "Adam Wharton", "Eberechi Eze"],
-        ATT: ["Harry Kane", "Bukayo Saka", "Ollie Watkins", "Ivan Toney", "Anthony Gordon", "Jarrod Bowen"]
-    },
-    "Croazia": {
-        POR: ["Dominik Livaković", "Nediljko Labrović", "Ivica Ivušić"],
-        DIF: ["Joško Gvardiol", "Josip Šutalo", "Domagoj Vida", "Josip Stanišić", "Borna Sosa", "Marin Pongračić", "Josip Juranović", "Martin Erlić"],
-        CEN: ["Luka Modrić", "Mateo Kovačić", "Marcelo Brozović", "Mario Pašalić", "Lovro Majer", "Luka Sučić", "Martin Baturina", "Nikola Vlašić", "Kristijan Jakić"],
-        ATT: ["Andrej Kramarić", "Ivan Perišić", "Bruno Petković", "Ante Budimir", "Luka Ivanušec", "Marco Pašalić"]
-    },
-    "Ghana": {
-        POR: ["Lawrence Ati-Zigi", "Jojo Wollacott", "Abdul Manaf Nurudeen"],
-        DIF: ["Mohammed Salisu", "Alexander Djiku", "Alidu Seidu", "Tariq Lamptey", "Gideon Mensah", "Denis Odoi", "Nicholas Opoku", "Abdul Mumin"],
-        CEN: ["Thomas Partey", "Mohammed Kudus", "Salis Abdul Samed", "Elisha Owusu", "Majid Ashimeru", "Baba Iddrisu", "Andre Ayew", "Ernest Nuamah", "Ibrahim Osman"],
-        ATT: ["Inaki Williams", "Jordan Ayew", "Antoine Semenyo", "Kamaldeen Sulemana", "Fatawu Issahaku", "Brandon Thomas-Asante"]
-    },
-    "Panama": {
-        POR: ["Orlando Mosquera", "Luis Mejía", "César Samudio"],
-        DIF: ["José Córdoba", "Michael Amir Murillo", "Fidel Escobar", "Edgardo Fariña", "Eric Davis", "Roderick Miller", "César Blackman", "Jiovany Ramos"],
-        CEN: ["Adalberto Carrasquilla", "Aníbal Godoy", "Cristian Martínez", "José Luis Rodríguez", "Édgar Bárcenas", "Abdiel Ayarza", "Jovani Welch", "Freddy Góndola", "Kahiser Lenis"],
-        ATT: ["Ismael Díaz", "José Fajardo", "Eduardo Guerrero", "Cecilio Waterman", "Azarias Londoño", "Ronaldo Córdoba"]
-    }
+    "Messico": { POR: ["Guillermo Ochoa", "Luis Malagón", "Julio González"], DIF: ["Johan Vásquez", "César Montes", "Jorge Sánchez", "Gerardo Arteaga", "Israel Reyes", "Bryan González", "Jesús Orozco", "Brian García"], CEN: ["Edson Álvarez", "Luis Chávez", "Erick Sánchez", "Orbelín Pineda", "Carlos Rodríguez", "Luis Romo", "Jordi Cortizo", "Marcelo Flores"], ATT: ["Santiago Giménez", "Henry Martín", "Hirving Lozano", "Alexis Vega", "Uriel Antuna", "César Huerta", "Guillermo Martínez"] },
+    "Sudafrica": { POR: ["Ronwen Williams", "Veli Mothwa", "Ricardo Goss"], DIF: ["Khuliso Mudau", "Aubrey Modiba", "Mothobi Mvala", "Grant Kekana", "Nkosinathi Sibisi", "Tapelo Xoki", "Nyiko Mobbie", "Thapelo Morena"], CEN: ["Teboho Mokoena", "Sphephelo Sithole", "Themba Zwane", "Jayden Adams", "Thabang Monare", "Patrick Maswanganyi", "Bathusi Aubaas", "Grant Margeman"], ATT: ["Percy Tau", "Evidence Makgopa", "Oswin Appollis", "Mihlali Mayambela", "Zakhele Lepasa", "Iqraam Rayners", "Elias Mokwana"] },
+    "Corea del Sud": { POR: ["Jo Hyeon-woo", "Song Bum-keun", "Lee Chang-geun"], DIF: ["Kim Min-jae", "Kim Young-gwon", "Kim Jin-su", "Seol Young-woo", "Choo Hyun-woo", "Kwon Kyung-won", "Kim Tae-hwan", "Lee Myung-jae"], CEN: ["Lee Kang-in", "Hwang In-beom", "Lee Jae-sung", "Hong Hyun-seok", "Paik Seung-ho", "Park Yong-woo", "Jeong Woo-yeong", "Lee Soon-min"], ATT: ["Son Heung-min", "Hwang Hee-chan", "Cho Gue-sung", "Oh Hyeon-gyu", "Yang Min-hyuk", "Joo Min-kyu", "Bae Jun-ho"] },
+    "Rep. Ceca": { POR: ["Jindřich Staněk", "Matej Kovář", "Vítězslav Jaroš"], DIF: ["Tomáš Holeš", "Ladislav Krejčí", "David Zima", "Vladimír Coufal", "Martin Vitík", "Robin Hranáč", "David Douděra", "Tomáš Vlček"], CEN: ["Tomáš Souček", "Antonín Barák", "Lukáš Provod", "Michal Sadílek", "Pavel Šulc", "Ondřej Lingr", "Lukáš Červ", "Matej Jurásek"], ATT: ["Patrik Schick", "Jan Kuchta", "Adam Hložek", "Mojmír Chytil", "Tomáš Chorý", "Václav Černý", "Jan Kliment"] },
+    "Canada": { POR: ["Maxime Crépeau", "Dayne St. Clair", "Tom McGill"], DIF: ["Alphonso Davies", "Alistair Johnston", "Kamal Miller", "Moise Bombito", "Derek Cornelius", "Richie Laryea", "Kyle Hiebert", "Joel Waterman"], CEN: ["Stephen Eustáquio", "Ismaël Koné", "Jonathan Osorio", "Samuel Piette", "Mathieu Choinière", "Ali Ahmed", "Liam Fraser", "Russell Teibert"], ATT: ["Jonathan David", "Cyle Larin", "Tajon Buchanan", "Liam Millar", "Jacob Shaffelburg", "Tani Oluwaseyi", "Theo Bair"] },
+    "Bosnia ed Erzegovina": { POR: ["Nikola Vasilj", "Kenan Pirić", "Osman Hadžikić"], DIF: ["Sead Kolašinac", "Anel Ahmedhodžić", "Dennis Hadžikadunić", "Jusuf Gazibegović", "Nihad Mujakić", "Tarik Muharemović", "Stjepan Radeljić", "Ermin Bičakčić"], CEN: ["Rade Krunić", "Benjamin Tahirović", "Haris Hajradinović", "Armin Gigović", "Ivan Bašić", "Denis Huseinbašić", "Dženis Burnić", "Amar Rahmanović"], ATT: ["Edin Džeko", "Ermedin Demirović", "Haris Tabaković", "Said Hamulić", "Nemanja Bilbija", "Dal Varešanović", "Admir Ahmetović"] },
+    "Qatar": { POR: ["Meshaal Barsham", "Salah Zakaria", "Saad Al-Sheeb"], DIF: ["Lucas Mendes", "Boualem Khoukhi", "Pedro Miguel", "Tarek Salman", "Al-Amin Hassan", "Homam Ahmed", "Bassam Al-Rawi", "Sultan Al-Brake"], CEN: ["Akram Afif", "Abdulaziz Hatem", "Ahmed Fathy", "Jassem Gaber", "Mostafa Meshaal", "Mohammed Waad", "Karim Boudiaf", "Ali Assadalla"], ATT: ["Almoez Ali", "Hassan Al-Haydos", "Yusuf Abdurisag", "Ahmed Alaaeldin", "Khalid Muneer", "Ismaeel Mohammad", "Tamim Mansour"] },
+    "Svizzera": { POR: ["Yann Sommer", "Gregor Kobel", "Yvon Mvogo"], DIF: ["Manuel Akanji", "Fabian Schär", "Ricardo Rodríguez", "Silvan Widmer", "Nico Elvedi", "Leonidas Stergiou", "Cédric Zesiger", "Ulisses Garcia"], CEN: ["Granit Xhaka", "Remo Freuler", "Denis Zakaria", "Xherdan Shaqiri", "Vincent Sierro", "Michel Aebischer", "Ardon Jashari", "Fabian Rieder"], ATT: ["Breel Embolo", "Dan Ndoye", "Ruben Vargas", "Zeki Amdouni", "Kwadwo Duah", "Noah Okafor", "Renato Steffen"] },
+    "Brasile": { POR: ["Alisson Becker", "Ederson", "Bento"], DIF: ["Marquinhos", "Gabriel Magalhães", "Éder Militão", "Danilo", "Bremer", "Lucas Beraldo", "Guilherme Arana", "Yan Couto"], CEN: ["Bruno Guimarães", "Lucas Paquetá", "Douglas Luiz", "Andreas Pereira", "João Gomes", "Ederson Silva", "Casemiro", "André"], ATT: ["Vinicius Junior", "Rodrygo", "Endrick", "Raphinha", "Gabriel Martinelli", "Savinho", "Evanilson"] },
+    "Marocco": { POR: ["Yassine Bounou", "Munir Mohamedi", "El Mehdi Benabid"], DIF: ["Achraf Hakimi", "Nayef Aguerd", "Romain Saïss", "Noussair Mazraoui", "Abdel Abqar", "Chadi Riad", "Yahia Attiyat Allah", "Achraf Dari"], CEN: ["Sofyan Amrabat", "Azzedine Ounahi", "Brahim Díaz", "Bilal El Khannouss", "Amir Richardson", "Ismael Saibari", "Selim Amallah", "Oussama El Azzouzi"], ATT: ["Hakim Ziyech", "Youssef En-Nesyri", "Soufiane Rahimi", "Amine Adli", "Ayoub El Kaabi", "Ilias Akhomach", "Abde Ezzalzouli"] },
+    "Haiti": { POR: ["Johny Placide", "Alexandre Pierre", "Garissone Innocent"], DIF: ["Carlens Arcus", "Jean-Kévin Duverne", "Ricardo Adé", "Alex Christian", "Garven Metusala", "Duke Lacroix", "Martin Experience", "Stephane Lambese"], CEN: ["Danley Jean Jacques", "Jean Bellegarde", "Bryan Alceus", "Leverton Pierre", "Carl Sainte", "Jeppe Simonsen", "Christopher Attys", "Bicou Bissainthe"], ATT: ["Frantzdy Pierrot", "Duckens Nazon", "Josué Casimir", "Merrick Marquet", "Dany Jean", "Louicius Don Deedson", "Fabrice Picault"] },
+    "Scozia": { POR: ["Angus Gunn", "Zander Clark", "Liam Kelly"], DIF: ["Andrew Robertson", "Kieran Tierney", "Jack Hendry", "Ryan Porteous", "Grant Hanley", "Scott McKenna", "Anthony Ralston", "Greg Taylor"], CEN: ["Scott McTominay", "John McGinn", "Billy Gilmour", "Callum McGregor", "Ryan Christie", "Kenny McLean", "Stuart Armstrong", "Lewis Ferguson"], ATT: ["Che Adams", "Lawrence Shankland", "Lyndon Dykes", "James Forrest", "Tommy Conway", "Ben Doak", "Lewis Morgan"] },
+    "Stati Uniti": { POR: ["Matt Turner", "Ethan Horvath", "Sean Johnson"], DIF: ["Antonee Robinson", "Tim Ream", "Chris Richards", "Joe Scally", "Cameron Carter-Vickers", "Miles Robinson", "Mark McKenzie", "Kristoffer Lund"], CEN: ["Weston McKennie", "Tyler Adams", "Gio Reyna", "Yunus Musah", "Johnny Cardoso", "Luca de la Torre", "Malik Tillman", "Brenden Aaronson"], ATT: ["Christian Pulisic", "Folarin Balogun", "Timothy Weah", "Ricardo Pepi", "Josh Sargent", "Haji Wright", "Brandon Vazquez"] },
+    "Paraguay": { POR: ["Carlos Coronel", "Santiago Rojas", "Alfredo Aguilar"], DIF: ["Gustavo Gómez", "Omar Alderete", "Junior Alonso", "Fabian Balbuena", "Robert Rojas", "Matías Espinoza", "Iván Ramírez", "Santiago Arzamendia"], CEN: ["Mathías Villasanti", "Andrés Cubas", "Diego Gómez", "Richard Sánchez", "Gastón Giménez", "Kaku Romero", "Hernesto Caballero", "Fabrizio Peralta"], ATT: ["Miguel Almirón", "Julio Enciso", "Adam Bareiro", "Alex Arce", "Ramón Sosa", "Derlis González", "Ángel Romero"] },
+    "Australia": { POR: ["Mathew Ryan", "Joe Gauci", "Paul Izzo"], DIF: ["Harry Souttar", "Kye Rowles", "Aziz Behich", "Gethin Jones", "Cameron Burgess", "Lewis Miller", "Thomas Deng", "Jordi Bos"], CEN: ["Jackson Irvine", "Connor Metcalfe", "Keanu Baccus", "Riley McGree", "Aiden O'Neill", "Ajdin Hrustic", "Cameron Devlin", "Josh Nisbet"], ATT: ["Craig Goodwin", "Mitchell Duke", "Martin Boyle", "Adam Taggart", "Kusini Yengi", "Nestory Irankunda", "Marco Tilio"] },
+    "Turchia": { POR: ["Mert Günok", "Uğurcan Çakır", "Altay Bayındır"], DIF: ["Merih Demiral", "Abdülkerim Bardakcı", "Ferdi Kadıoğlu", "Zeki Çelik", "Samet Akaydin", "Ahmetcan Kaplan", "Mert Müldür", "Kaan Ayhan"], CEN: ["Hakan Çalhanoğlu", "Orkun Kökçü", "Arda Güler", "Salih Özcan", "Ismail Yüksek", "Okay Yokuşlu", "Berat Özdemir", "Can Uzun"], ATT: ["Barış Alper Yılmaz", "Kenan Yıldız", "Semih Kılıçsoy", "Cenk Tosun", "Kerem Aktürkoğlu", "İrfan Can Kahveci", "Yusuf Yazıcı"] },
+    "Germania": { POR: ["Marc-André ter Stegen", "Manuel Neuer", "Oliver Baumann"], DIF: ["Antonio Rüdiger", "Jonathan Tah", "Joshua Kimmich", "David Raum", "Nico Schlotterbeck", "Waldemar Anton", "Benjamin Henrichs", "Robin Koch"], CEN: ["Florian Wirtz", "Jamal Musiala", "Ilkay Gündogan", "Robert Andrich", "Pascal Groß", "Aleksandar Pavlović", "Chris Führich", "Leroy Sané"], ATT: ["Kai Havertz", "Niclas Füllkrug", "Thomas Müller", "Deniz Undav", "Maximilian Beier", "Serge Gnabry", "Jonas Hofmann"] },
+    "Curaçao": { POR: ["Eloy Room", "Trevor Doornbusch", "Tyrick Bodak"], DIF: ["Cuco Martina", "Roshon van Eijma", "Jurien Gaari", "Sherel Floranus", "Suently Alberto", "Bradley Martis", "Justin Ogenia", "Juriën Gaari"], CEN: ["Vurnon Anita", "Leandro Bacuna", "Juninho Bacuna", "Kevin Felida", "Godfried Roemeratoe", "Roly Bonevacia", "Nathangelo Markelo", "Jearl Margaritha"], ATT: ["Rangelo Janga", "Gervane Kastaneer", "Brandley Kuwas", "Kenji Gorré", "Jeremy Antonisse", "Rayvien Rosario", "Charlison Benschop"] },
+    "Costa d'Avorio": { POR: ["Yahia Fofana", "Badra Ali Sangaré", "Charles Folly"], DIF: ["Evan Ndicka", "Odilon Kossounou", "Ousmane Diomande", "Wilfried Singo", "Willy Boly", "Ghislain Konan", "Ismaël Diallo", "Guéla Doué"], CEN: ["Franck Kessié", "Seko Fofana", "Ibrahim Sangaré", "Maxence Seri", "Lazare Amani", "Idrissa Doumbia", "Mahomed Diomande", "Hamed Traorė"], ATT: ["Sébastien Haller", "Karim Konaté", "Nicolas Pépé", "Simon Adingra", "Oumar Diakité", "Christian Kouamé", "Jeremie Boga"] },
+    "Ecuador": { POR: ["Alexander Domínguez", "Hernán Galíndez", "Moisés Ramírez"], DIF: ["Piero Hincapié", "Willian Pacho", "Félix Torres", "Angelo Preciado", "Joel Ordóñez", "Jackson Porozo", "Layan Loor", "José Hurtado"], CEN: ["Moisés Caicedo", "Kendry Páez", "Carlos Gruezo", "Alan Franco", "João Ortiz", "Angel Mena", "John Yeboah", "Janner Corozo"], ATT: ["Enner Valencia", "Kevin Rodríguez", "Jérémy Sarmiento", "Jordy Caicedo", "Alan Minda", "Nilson Angulo", "Gonzalo Plata"] },
+    "Olanda": { POR: ["Bart Verbruggen", "Mark Flekken", "Justin Bijlow"], DIF: ["Virgil van Dijk", "Nathan Aké", "Stefan de Vrij", "Denzel Dumfries", "Jeremie Frimpong", "Matthijs de Ligt", "Micky van de Ven", "Daley Blind"], CEN: ["Tijjani Reijnders", "Xavi Simons", "Jerdy Schouten", "Georginio Wijnaldum", "Joey Veerman", "Ryan Gravenberch", "Teun Koopmeiners", "Quintenv Timber"], ATT: ["Memphis Depay", "Cody Gakpo", "Wout Weghorst", "Donyell Malen", "Brian Brobbey", "Steven Bergwijn", "Joshua Zirkzee"] },
+    "Giappone": { POR: ["Zion Suzuki", "Keisuke Osako", "Kosei Tani"], DIF: ["Takehiro Tomiyasu", "Ko Itakura", "Hiroki Ito", "Yukinari Sugawara", "Shogo Taniguchi", "Koki Machida", "Daiki Hashioka", "Yuto Nagatomo"], CEN: ["Wataru Endo", "Hidemasa Morita", "Takefusa Kubo", "Daichi Kamada", "Ao Tanaka", "Takumi Minamino", "Reo Hatate", "Ritsu Doan"], ATT: ["Ayase Ueda", "Kaoru Mitoma", "Mao Hosoya", "Koki Ogawa", "Keito Nakamura", "Daizen Maeda", "Yuki Soma"] },
+    "Svezia": { POR: ["Robin Olsen", "Viktor Johansson", "Kristoffer Nordfeldt"], DIF: ["Victor Lindelöf", "Isak Hien", "Carl Starfelt", "Ludwig Augustinsson", "Emil Krafth", "Linus Wahlqvist", "Gabriel Gudmundsson", "Samuel Dahl"], CEN: ["Dejan Kulusevski", "Jens Cajuste", "Hugo Larsson", "Mattias Svanberg", "Emil Forsberg", "Anton Salétros", "Samuel Gustafson", "Sebastian Nanasi"], ATT: ["Viktor Gyökeres", "Alexander Isak", "Anthony Elanga", "Gustaf Nilsson", "Jacob Ondrejka", "Niclas Eliasson", "Ken Sema"] },
+    "Tunisia": { POR: ["Aymen Dahmen", "Bechir Ben Saïd", "Mouez Hassen"], DIF: ["Montassar Talbi", "Yassine Meriah", "Ali Abdi", "Yan Valery", "Dylan Bronn", "Wajdi Kechrida", "Ghaylen Chaaleli", "Alaa Ghram"], CEN: ["Ellyes Skhiri", "Aïssa Laïdouni", "Hamza Rafia", "Mohamed Ali Ben Romdhane", "Anis Ben Slimane", "Hannibal Mejbri", "Houssem Tka", "Samany Nabi"], ATT: ["Youssef Msakni", "Elias Achouri", "Seifeddine Jaziri", "Sayfallah Ltaief", "Haythem Jouini", "Bassem Srarfi", "Raneem Khemis"] },
+    "Belgio": { POR: ["Koen Casteels", "Thomas Kaminski", "Matz Sels"], DIF: ["Wout Faes", "Jan Vertonghen", "Zeno Debast", "Timothy Castagne", "Arthur Theate", "Thomas Meunier", "Maxim De Cuyper", "Ameen Al-Dakhil"], CEN: ["Kevin De Bruyne", "Amadou Onana", "Youri Tielemans", "Orel Mangala", "Arthur Vermeeren", "Charles De Ketelaere", "Aster Vranckx", "Mandela Keita"], ATT: ["Romelu Lukaku", "Jeremy Doku", "Leandro Trossard", "Dodi Lukebakio", "Johan Bakayoko", "Loïs Openda", "Yannick Carrasco"] },
+    "Egitto": { POR: ["Mohamed El Shenawy", "Mostafa Shobeir", "Mohamed Awad"], DIF: ["Mohamed Abdelmonem", "Ahmed Hegazi", "Rami Rabia", "Mohamed Hany", "Hossam Abdelmaguid", "Hamdi Fathi", "Ahmed Ramadan", "Mohamed Hamdi"], CEN: ["Marwan Attia", "Emam Ashour", "Mohamed Elneny", "Ahmed Sayed Zizo", "Nasser Maher", "Akram Tawfik", "Hamdy Fathy", "Mahmoud Trezeguet"], ATT: ["Mohamed Salah", "Mostafa Mohamed", "Omar Marmoush", "Mostafa Fathi", "Mohamed Sherif", "Ahmed Hassan Koka", "Mahmoud Kahraba"] },
+    "Iran": { POR: ["Alireza Beiranvand", "Payam Niazmand", "Hossein Hosseini"], DIF: ["Shojae Khalilzadeh", "Hossein Kanaani", "Milad Mohammadi", "Ramin Rezaeian", "Ehsan Hajsafi", "Samaman Falah", "Saleh Hardani", "Aria Yousefi"], CEN: ["Saman Ghoddos", "Saeid Ezatolahi", "Alireza Jahanbakhsh", "Ali Karimi", "Rouzbeh Cheshmi", "Mohammad Mohebi", "Omid Noorafkan", "Mehdi Torabi"], ATT: ["Mehdi Taremi", "Sardar Azmoun", "Ali Gholizadeh", "Shahriyar Moghanlou", "Karim Ansarifard", "Mehdi Ghayedi", "Allahyar Sayyadmanesh"] },
+    "Nuova Zelanda": { POR: ["Oliver Sail", "Max Crocombe", "Alex Paulsen"], DIF: ["Michael Boxall", "Liberato Cacace", "Tommy Smith", "Nando Pijnaker", "Bill Tuiloma", "Tim Payne", "Tyler Bindon", "Dalton Wilkins"], CEN: ["Matthew Garbett", "Sarpreet Singh", "Joe Bell", "Marko Stamenic", "Clayton Lewis", "Cam Howieson", "Alex Rufer", "Ben Old"], ATT: ["Chris Wood", "Kosta Barbarouses", "Ben Waine", "Elijah Just", "Callum McCowatt", "Max Mata", "Logan Rogerson"] },
+    "Spagna": { POR: ["Unai Simón", "David Raya", "Álex Remiro"], DIF: ["Aymeric Laporte", "Robin Le Normand", "Dani Carvajal", "Alejandro Grimaldo", "Marc Cucurella", "Dani Vivian", "Jesus Navas", "Pau Cubarsí"], CEN: ["Rodri", "Pedri", "Fabian Ruiz", "Dani Olmo", "Mikel Merino", "Martin Zubimendi", "Alex Baena", "Fermín López"], ATT: ["Lamine Yamal", "Nico Williams", "Alvaro Morata", "Joselu", "Ferran Torres", "Ayoze Pérez", "Mikel Oyarzabal"] },
+    "Capo Verde": { POR: ["Vozinha", "Dylan Silva", "Bruno Varela"], DIF: ["Logan Costa", "Roberto Lopes", "Stopira", "Dylan Tavares", "Diney Borges", "Pico Lopes", "Steven Moreira", "Laros Duarte"], CEN: ["Jamiro Monteiro", "Kevin Pina", "Kenny Rocha", "Patrick Andrade", "Deroy Duarte", "Cuca Fernandes", "João Paulo", "Telmo Arcanjo"], ATT: ["Ryan Mendes", "Bebé", "Garry Rodrigues", "Jovane Cabral", "Bébé", "Bryan Teixeira", "Gilson Tavares"] },
+    "Arabia Saudita": { POR: ["Mohammed Al-Owais", "Ahmed Al-Kassar", "Raghed Al-Najjar"], DIF: ["Ali Lajami", "Ali Al-Bulaihi", "Saud Abdulhamid", "Hassan Tambakti", "Yasser Al-Shahrani", "Abdulelah Al-Amri", "Sultan Al-Ghannam", "Awn Al-Saluli"], CEN: ["Mohamed Kanno", "Faisal Al-Ghamdi", "Musab Al-Juwayr", "Abdulelah Al-Malki", "Abdullah Otayf", "Sami Al-Najei", "Salman Al-Faraj", "Nasser Al-Dawsari"], ATT: ["Firas Al-Buraikan", "Saleh Al-Shehri", "Salem Al-Dawsari", "Abdulrahman Ghareeb", "Mohammed Maran", "Abdullah Radif", "Ayman Yahya"] },
+    "Uruguay": { POR: ["Sergio Rochet", "Santiago Mele", "Franco Israel"], DIF: ["Ronald Araújo", "José María Giménez", "Mathías Olivera", "Matías Viña", "Sebastián Cáceres", "Guillermo Varela", "Lucas Olaza", "Nicolas Marichal"], CEN: ["Federico Valverde", "Rodrigo Bentancur", "Manuel Ugarte", "Nicolás de la Cruz", "Giorgian de Arrascaeta", "Agustín Canobbio", "Brian Rodríguez", "Emiliano Martínez Toranza"], ATT: ["Darwin Núñez", "Luis Suárez", "Facundo Pellistri", "Maximilian Araújo", "Cristian Olivera", "Facundo Torres", "Luciano Rodríguez"] },
+    "Francia": { POR: ["Mike Maignan", "Brice Samba", "Alphonse Areola"], DIF: ["William Saliba", "Dayot Upamecano", "Ibrahima Konaté", "Theo Hernandez", "Jules Koundé", "Benjamin Pavard", "Jonathan Clauss", "Ferland Mendy"], CEN: ["Aurélien Tchouaméni", "Eduardo Camavinga", "N'Golo Kanté", "Adrien Rabiot", "Warren Zaïre-Emery", "Youssouf Fofana", "Antoine Griezmann", "Matteo Guendouzi"], ATT: ["Kylian Mbappé", "Ousmane Dembélé", "Marcus Thuram", "Olivier Giroud", "Kingsley Coman", "Bradley Barcola", "Randal Kolo Muani"] },
+    "Senegal": { POR: ["Édouard Mendy", "Mory Diaw", "Seny Dieng"], DIF: ["Kalidou Koulibaly", "Abdou Diallo", "Moussa Niakhaté", "Ismail Jakobs", "Formose Mendy", "Abdoulaye Seck", "Fodé Ballo-Touré", "Abdoulaye Ndiaye"], CEN: ["Idrissa Gueye", "Lamine Camara", "Pape Matar Sarr", "Cheikhou Kouyaté", "Nampalys Mendy", "Pathé Ciss", "Pape Gueye", "Moustapha Name"], ATT: ["Sadio Mané", "Ismaïla Sarr", "Nicolas Jackson", "Boulaye Dia", "Habib Diallo", "Iliman Ndiaye", "Cherif Ndiaye"] },
+    "Iraq": { POR: ["Jalal Hassan", "Ahmed Basil", "Ali Kadhim"], DIF: ["Rebin Sulaka", "Saad Natiq", "Hussein Ali", "Zaid Tahseen", "Frans Putros", "Manaf Younis", "Mustafa Saadoon", "Ahmed Yahya"], CEN: ["Amir Al-Ammari", "Osama Rashid", "Zidane Iqbal", "Bashar Resan", "Ibrahim Bayesh", "Youssef Amyn", "Safaa Hadi", "Amjad Attwan"], ATT: ["Aymen Hussein", "Mohanad Ali", "Ali Al-Hamadi", "Pashang Abdulla", "Montader Madjed", "Ayman Hussein", "Danilo Al-Saed"] },
+    "Norvegia": { POR: ["Ørjan Nyland", "Egil Selvik", "Mathias Dyngeland"], DIF: ["Leo Østigård", "Kristoffer Ajer", "Julian Ryerson", "Andreas Hanche-Olsen", "Marcus Pedersen", "David Møller Wolfe", "Stian Gregersen", "Jesper Daland"], CEN: ["Martin Ødegaard", "Patrick Berg", "Sander Berge", "Kristian Thorstvedt", "Hugo Vetlesen", "Aron Dønnum", "Osame Sahraoui", "Mohamed Elyounoussi"], ATT: ["Erling Haaland", "Alexander Sørloth", "Antonio Nusa", "Jørgen Strand Larsen", "Bard Finne", "Aron Dønnum", "Ola Solbakken"] },
+    "Argentina": { POR: ["Emiliano Martínez", "Gerónimo Rulli", "Franco Armani"], DIF: ["Cristian Romero", "Nicolás Otamendi", "Lisandro Martínez", "Nahuel Molina", "Nicolás Tagliafico", "Gonzalo Montiel", "Germán Pezzella", "Marcos Acuña"], CEN: ["Rodrigo De Paul", "Enzo Fernández", "Alexis Mac Allister", "Leandro Paredes", "Giovani Lo Celso", "Exequiel Palacios", "Guido Rodríguez", "Valentin Carboni"], ATT: ["Lionel Messi", "Lautaro Martínez", "Julian Álvarez", "Ángel Di María", "Alejandro Garnacho", "Nicolas González", "Lucas Beltrán"] },
+    "Algeria": { POR: ["Anthony Mandrea", "Alexandre Oukidja", "Alexis Guendouz"], DIF: ["Aissa Mandi", "Ramy Bensebaini", "Rayyan Aït-Nouri", "Youcef Atal", "Mohamed Tougai", "Jaouen Hadjam", "Kevin Van Den Kerkhof", "Zineddine Belaid"], CEN: ["Ismaël Bennacer", "Houssem Aouar", "Ramiz Zerrouki", "Hicham Boudaoui", "Nabil Bentaleb", "Farres Chaibi", "Yassine Benzia", "Adem Zorgane"], ATT: ["Riyad Mahrez", "Baghdad Bounedjah", "Amine Gouiri", "Said Benrahma", "Mohamed Amoura", "Anis Hadj Moussa", "Monsef Bakrar"] },
+    "Austria": { POR: ["Patrick Pentz", "Heinz Lindner", "Niklas Hedl"], DIF: ["Kevin Danso", "Max Wöber", "Stefan Posch", "Philipp Lienhart", "Gernot Trauner", "Leopold Querfeld", "Phillipp Mwene", "Flavius Daniliuc"], CEN: ["Marcel Sabitzer", "Konrad Laimer", "Christoph Baumgartner", "Florian Grillitsch", "Nicolas Seiwald", "Romano Schmid", "Patrick Wimmer", "Matthias Seidl"], ATT: ["Michael Gregoritsch", "Marko Arnautović", "Junior Adamu", "Andreas Weimann", "Maximilian Entrup", "Marco Grüll", "Thierno Ballo"] },
+    "Giordania": { POR: ["Yazeed Abulaila", "Abdallah Al-Fakhouri", "Ahmad Juhaidi"], DIF: ["Yazan Al-Arab", "Abdallah Nasib", "Salem Al-Ajalin", "Ehsan Haddad", "Bara' Marei", "Feras Shelbaieh", "Mohammad Abu Hachich", "Saed Al-Rosan"], CEN: ["Nizar Al-Rashdan", "Noor Al-Rawabdeh", "Musa Al-Taamari", "Rajaei Ayed", "Ibrahim Sadeh", "Mahmoud Al-Mardi", "Saleh Rateb", "Anas Al-Awadat"], ATT: ["Yazan Al-Naimat", "Hamza Al-Dardour", "Ali Olwan", "Reziq Bani Hani", "Mohammad Abu Zrayq", "Yousef Abu Jalbosh", "Aref Al-Haj"] },
+    "Portogallo": { POR: ["Diogo Costa", "José Sá", "Rui Patrício"], DIF: ["Rúben Dias", "António Silva", "Gonçalo Inácio", "João Cancelo", "Nuno Mendes", "Diogo Dalot", "Pepe", "Nelson Semedo"], CEN: ["Bruno Fernandes", "Bernardo Silva", "Vitinha", "João Neves", "João Palhinha", "Ruben Neves", "Danilo Pereira", "Matheus Nunes"], ATT: ["Cristiano Ronaldo", "Rafael Leão", "João Félix", "Diogo Jota", "Gonçalo Ramos", "Francisco Conceição", "Pedro Neto"] },
+    "RD del Congo": { POR: ["Lionel Mpasi", "Dimitry Bertaud", "Joel Kiassumbua"], DIF: ["Chancel Mbemba", "Dylan Batubinsika", "Arthur Masuaku", "Gedeon Kalulu", "Henoc Inonga", "Rocky Bushiri", "Joris Kayembe", "Brian Bayeye"], CEN: ["Samuel Moutoussamy", "Charles Pickel", "Gael Kakuta", "Aaron Tshibola", "Edo Kayembe", "Theo Bongonda", "Grady Diangana", "Meschack Elia"], ATT: ["Cedric Bakambu", "Yoane Wissa", "Simon Banza", "Fiston Mayele", "Silas Katompa", "Benik Afobe", "Jonathan Okita"] },
+    "Uzbekistan": { POR: ["Utkir Yusupov", "Abduvohid Nematov"], DIF: ["Abdukodir Khusanov", "Rustam Ashurmatov", "Husniddin Aliqulov", "Farrukh Sayfiev"], CEN: ["Otabek Shukurov", "Odiljon Hamrobekov", "Abbosbek Fayzullaev"], ATT: ["Eldor Shomurodov", "Igor Sergeev", "Oston Urunov"] },
+    "Colombia": { POR: ["Camilo Vargas", "David Ospina", "Álvaro Montero"], DIF: ["Davinson Sánchez", "Carlos Cuesta", "Jhon Lucumí", "Daniel Muñoz", "Santiago Arias", "Yerry Mina", "Johan Mojica", "Deiver Machado"], CEN: ["James Rodríguez", "Jefferson Lerma", "Richard Ríos", "Jhon Arias", "Kevin Castaño", "Mateus Uribe", "Juan Quintero", "Yáser Asprilla"], ATT: ["Luis Díaz", "Jhon Córdoba", "Rafael Santos Borré", "Luis Sinisterra", "Jhon Durán", "Miguel Borja", "Jorge Carrascal"] },
+    "Inghilterra": { POR: ["Jordan Pickford", "Aaron Ramsdale", "Dean Henderson"], DIF: ["John Stones", "Marc Guéhi", "Kyle Walker", "Kieran Trippier", "Ezri Konsa", "Joe Gomez", "Lewis Dunk", "Luke Shaw"], CEN: ["Jude Bellingham", "Declan Rice", "Cole Palmer", "Kobbie Mainoo", "Conor Gallagher", "Trent Alexander-Arnold", "Adam Wharton", "Eberechi Eze"], ATT: ["Harry Kane", "Bukayo Saka", "Phil Foden", "Ollie Watkins", "Ivan Toney", "Jarrod Bowen", "Anthony Gordon"] },
+    "Croazia": { POR: ["Dominik Livaković", "Nediljko Labrović", "Ivica Ivušić"], DIF: ["Joško Gvardiol", "Josip Šutalo", "Domagoj Vida", "Josip Stanišić", "Marin Pongračić", "Martin Erlić", "Borna Sosa", "Josip Juranović"], CEN: ["Luka Modrić", "Mateo Kovačić", "Marcelo Brozović", "Mario Pašalić", "Lovro Majer", "Luka Sučić", "Martin Baturina", "Nikola Vlašić"], ATT: ["Andrej Kramarić", "Ivan Perišić", "Bruno Petković", "Ante Budimir", "Luka Ivanušec", "Marco Pašalić", "Petar Musa"] },
+    "Ghana": { POR: ["Lawrence Ati-Zigi", "Jojo Wollacott"], DIF: ["Mohammed Salisu", "Alexander Djiku", "Alidu Seidu", "Tariq Lamptey"], CEN: ["Thomas Partey", "Mohammed Kudus", "Salis Abdul Samed"], ATT: ["Inaki Williams", "Jordan Ayew", "Antoine Semenyo"] },
+    "Panama": { POR: ["Orlando Mosquera", "Luis Mejía"], DIF: ["José Córdoba", "Michael Amir Murillo", "Fidel Escobar", "Eric Davis"], CEN: ["Adalberto Carrasquilla", "Aníbal Godoy", "Cristian Martínez"], ATT: ["Ismael Díaz", "José Fajardo", "Eduardo Guerrero"] }
 };
 
 const nationalities = Object.keys(uniqueSquadsDatabase);
-
-const baseOvrMap = {
-    "Francia": 86, "Inghilterra": 86, "Argentina": 85, "Spagna": 85, "Brasile": 85, "Portogallo": 84, "Olanda": 83, "Germania": 84, "Uruguay": 82, "Belgio": 82, "Croazia": 81, "Marocco": 81, "Colombia": 80, "Svizzera": 79, "Turchia": 79, "Stati Uniti": 78, "Giappone": 78, "Messico": 77, "Ecuador": 77, "Austria": 77, "Svezia": 77, "Senegal": 77, "Corea del Sud": 76, "Norvegia": 77, "Ghana": 75, "Costa d'Avorio": 76, "Egitto": 75, "Algeria": 75, "Paraguay": 74, "Canada": 74, "Tunisia": 73, "Bosnia ed Erzegovina": 73, "Rep. Ceca": 75, "Arabia Saudita": 71, "Qatar": 71, "Iraq": 69, "Uzbekistan": 68, "RD del Congo": 71, "Sudafrica": 68, "Panama": 68, "Giordania": 67, "Haiti": 66, "Capo Verde": 67, "Curaçao": 64, "Nuova Zelanda": 64
-};
+const baseOvrMap = { "Francia": 86, "Inghilterra": 86, "Argentina": 85, "Spagna": 85, "Brasile": 85, "Portogallo": 84, "Olanda": 83, "Germania": 84, "Uruguay": 82, "Belgio": 82, "Croazia": 81, "Marocco": 81, "Colombia": 80, "Svizzera": 79, "Turchia": 79, "Stati Uniti": 78, "Giappone": 78, "Messico": 77, "Ecuador": 77, "Austria": 77, "Svezia": 77, "Senegal": 77, "Corea del Sud": 76, "Norvegia": 77, "Ghana": 75, "Costa d'Avorio": 76, "Egitto": 75, "Algeria": 75, "Paraguay": 74, "Canada": 74, "Tunisia": 73, "Bosnia ed Erzegovina": 73, "Rep. Ceca": 75, "Arabia Saudita": 71, "Qatar": 71, "Iraq": 69, "Uzbekistan": 68, "RD del Congo": 71, "Sudafrica": 68, "Panama": 68, "Giordania": 67, "Haiti": 66, "Capo Verde": 67, "Curaçao": 64, "Nuova Zelanda": 64 };
 
 const teamSquadsData = {};
+let tournamentScorers = {};
 
 nationalities.forEach(nation => {
     let base = baseOvrMap[nation] || 70;
     let db = uniqueSquadsDatabase[nation];
     let squad = [];
 
-    const roleMapping = [
-        { name: "Portiere", key: "POR", modifier: 2 },
-        { name: "Difensore", key: "DIF", modifier: 1 },
-        { name: "Centrocampista", key: "CEN", modifier: 1 },
-        { name: "Attaccante", key: "ATT", modifier: 3 }
+    const rolesInfo = [
+        { name: "Portiere", key: "POR", min: 3 },
+        { name: "Difensore", key: "DIF", min: 8 },
+        { name: "Centrocampista", key: "CEN", min: 8 },
+        { name: "Attaccante", key: "ATT", min: 7 }
     ];
 
-    roleMapping.forEach(roleObj => {
-        let names = db[roleObj.key];
-        names.forEach((name, idx) => {
-            let rowMod = 0;
-            if(idx === 0) rowMod = 4;
-            if(idx > names.length - 3) rowMod = -4;
-            
+    rolesInfo.forEach(r => {
+        let list = db[r.key] || [];
+        for(let i=0; i<r.min; i++) {
+            let pName = list[i] || `${nation} ${genericRoles[r.key][i % genericRoles[r.key].length]} ${i+1}`;
+            let mod = i === 0 ? 3 : (i > r.min - 3 ? -3 : 0);
             squad.push({
-                name: name,
-                role: roleObj.name,
-                ovr: Math.min(96, Math.max(55, base + rowMod + (idx % 3)))
+                name: pName,
+                role: r.name,
+                ovr: Math.min(97, Math.max(50, base + mod + (i % 2)))
             });
-        });
+        }
     });
-    teamSquadsData[nation] = squad;
+
+    while(squad.length < 26) {
+        squad.push({ name: `${nation} Riserva Extra ${squad.length+1}`, role: "Centrocampista", ovr: base - 5 });
+    }
+    teamSquadsData[nation] = squad.slice(0, 26);
 });
 
 const initialGroups = {
@@ -505,11 +304,7 @@ const initialGroups = {
     L: [ { name: "Inghilterra", flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", rank: 1828 }, { name: "Croazia", flag: "🇭🇷", rank: 1714 }, { name: "Ghana", flag: "🇬🇭", rank: 1410 }, { name: "Panama", flag: "🇵🇦", rank: 1539 } ]
 };
 
-let gameState = {
-    groupsSimulated: false, currentEliminationRound: 0, bracket: {}, qualifiedTeams: [],
-    userTeam: null, userStarters: [], userBench: [], userIsEliminated: false 
-};
-
+let gameState = { groupsSimulated: false, currentEliminationRound: 0, bracket: {}, qualifiedTeams: [], userTeam: null, userStarters: [], userBench: [], userIsEliminated: false, squadSaved: false };
 const roundPrefixes = ['r32', 'r16', 'qf', 'sf', 'finals'];
 const roundCounts = [16, 8, 4, 2, 2];
 const roundLabels = ['Sedicesimi', 'Ottavi', 'Quarti', 'Semifinali', 'Finali'];
@@ -527,19 +322,37 @@ function populateTeamSelect() {
     }
 }
 
+function getAutomatic433Squad(teamName) {
+    const pool = teamSquadsData[teamName] || [];
+    const sorted = [...pool].sort((a,b) => b.ovr - a.ovr);
+    
+    let starters = [];
+    let bench = [];
+    let reqPOR = 1, reqDIF = 4, reqCEN = 3, reqATT = 3;
+
+    sorted.forEach(p => {
+        if(p.role === "Portiere" && reqPOR > 0) { starters.push(p); reqPOR--; }
+        else if(p.role === "Difensore" && reqDIF > 0) { starters.push(p); reqDIF--; }
+        else if(p.role === "Centrocampista" && reqCEN > 0) { starters.push(p); reqCEN--; }
+        else if(p.role === "Attaccante" && reqATT > 0) { starters.push(p); reqATT--; }
+        else { bench.push(p); }
+    });
+    return { starters, bench };
+}
+
 function selectUserTeam() {
     const teamName = document.getElementById('user-team-select').value;
     if(!teamName) return;
     gameState.userTeam = teamName;
     document.getElementById('user-team-select').disabled = true;
-    document.getElementById('btn-simulate-groups').disabled = false;
+    document.getElementById('btn-save-squad').style.display = 'inline-block';
 
-    const allPlayers = teamSquadsData[teamName] || [];
-    gameState.userStarters = allPlayers.slice(0, 11);
-    gameState.userBench = allPlayers.slice(11);
+    let auto = getAutomatic433Squad(teamName);
+    gameState.userStarters = auto.starters;
+    gameState.userBench = auto.bench;
 
     document.getElementById('management-panel').style.display = 'block';
-    document.getElementById('management-title').innerText = `Formazione Ufficiale: ${teamName}`;
+    document.getElementById('management-title').innerText = `Gestione Rosa 26 Uomini: ${teamName}`;
     renderSquadManagement();
 }
 
@@ -553,60 +366,121 @@ function renderSquadManagement() {
         totalOvr += p.ovr;
         startersDiv.innerHTML += `
             <div class="player-row">
-                <span><b>${p.name}</b> (${p.role}) — OVR: ${p.ovr}</span>
-                <button onclick="movePlayer(${idx}, 'toBench')" ${gameState.groupsSimulated ? 'disabled' : ''}>Panchina</button>
+                <span>⚽ <b>${p.name}</b> (${p.role}) — OVR: ${p.ovr}</span>
+                <button onclick="movePlayer(${idx}, 'toBench')" ${gameState.squadSaved ? 'disabled' : ''}>Panchina</button>
             </div>`;
     });
 
     gameState.userBench.forEach((p, idx) => {
         benchDiv.innerHTML += `
-            <div class="player-row" style="opacity: 0.65;">
-                <span><b>${p.name}</b> (${p.role}) — OVR: ${p.ovr}</span>
-                <button onclick="movePlayer(${idx}, 'toStarters')" ${gameState.groupsSimulated ? 'disabled' : ''}>Titolare</button>
+            <div class="player-row" style="opacity: 0.75;">
+                <span>🪑 <b>${p.name}</b> (${p.role}) — OVR: ${p.ovr}</span>
+                <button onclick="movePlayer(${idx}, 'toStarters')" ${gameState.squadSaved ? 'disabled' : ''}>Schiera</button>
             </div>`;
     });
 
     const avgOvr = gameState.userStarters.length > 0 ? Math.round(totalOvr / gameState.userStarters.length) : 0;
-    document.getElementById('squad-stats').innerText = `Titolari: ${gameState.userStarters.length}/11 • Overall Medio: ${avgOvr}`;
+    document.getElementById('squad-stats').innerText = `Titolari: ${gameState.userStarters.length}/11 (Panchina: ${gameState.userBench.length}/15) • Overall Titolari: ${avgOvr}`;
 }
 
 function movePlayer(index, direction) {
-    if(gameState.groupsSimulated) return;
+    if(gameState.squadSaved) return;
     if(direction === 'toBench') {
         gameState.userBench.push(gameState.userStarters.splice(index, 1)[0]);
     } else {
-        if(gameState.userStarters.length >= 11) { alert("Massimo 11 titolari!"); return; }
+        if(gameState.userStarters.length >= 11) { alert("Ci possono essere solo 11 titolari sul terreno di gioco!"); return; }
         gameState.userStarters.push(gameState.userBench.splice(index, 1)[0]);
     }
     renderSquadManagement();
 }
 
+function saveSquad() {
+    if(gameState.userStarters.length !== 11) {
+        alert("Devi schierare esattamente 11 titolari prima di salvare la formazione!");
+        return;
+    }
+    gameState.squadSaved = true;
+    document.getElementById('btn-save-squad').disabled = true;
+    document.getElementById('btn-simulate-groups').disabled = false;
+    
+    // Disabilita i bottoni di modifica
+    renderSquadManagement();
+    updateStatusBanner("Formazione Salvata con Successo! Ora puoi avviare il torneo.", "success");
+}
+
 function initGroupsDisplay() {
-    const grid = document.getElementById('groups-grid');
-    grid.innerHTML = '';
+    const grid = document.getElementById('groups-grid'); grid.innerHTML = '';
     for (const [letter, teams] of Object.entries(initialGroups)) {
         let rows = '';
-        teams.forEach(t => { rows += `<tr><td>${t.flag} ${t.name}</td><td id="dr-${letter}-${t.name}" class="txt-right fw-bold">0</td><td id="pt-${letter}-${t.name}" class="txt-right fw-bold">0</td></tr>`; });
+        teams.forEach(t => { rows += `<tr><td>${t.flag} ${t.name}</td><td id="dr-${letter}-${t.name}" class="txt-right">0</td><td id="pt-${letter}-${t.name}" class="txt-right fw-bold">0</td></tr>`; });
         grid.innerHTML += `<div class="group-card"><h3>Girone ${letter}</h3><table><thead><tr><th>Squadra</th><th class="txt-right">DR</th><th class="txt-right">Pt</th></tr></thead><tbody id="group-body-${letter}">${rows}</tbody></table></div>`;
     }
 }
 
-function getGoals(rankA, rankB) {
-    const diff = (rankA - rankB) / 150;
-    const lambdaA = Math.max(0.4, 1.3 + diff);
-    const lambdaB = Math.max(0.4, 1.3 - diff);
-    return { gA: poisson(lambdaA), gB: poisson(lambdaB) };
+// ALGORITMO MARCATORI AGGIORNATO: Considera sia il RUOLO (peso di base) sia l'OVR effettivo del calciatore
+function generateScorers(teamName, goals) {
+    if (goals <= 0) return "";
+    
+    let starters = (teamName === gameState.userTeam) ? gameState.userStarters : getAutomatic433Squad(teamName).starters;
+    let scorersList = [];
+    const roleWeightMap = { "Attaccante": 6, "Centrocampista": 3, "Difensore": 1, "Portiere": 0.05 };
+
+    for(let g=0; g<goals; g++) {
+        let poolCandidates = [];
+        starters.forEach(p => {
+            let baseRoleWeight = roleWeightMap[p.role] || 1;
+            // Moltiplica il peso del ruolo per il coefficiente di overall (più alto l'ovr, esponenzialmente maggiori le chance)
+            let finalWeight = Math.round(baseRoleWeight * Math.pow(p.ovr / 10, 2)); 
+            
+            for(let w=0; w<finalWeight; w++) { poolCandidates.push(p.name); }
+        });
+
+        if(poolCandidates.length === 0) poolCandidates = ["Autogol"];
+        let luckyPlayer = poolCandidates[Math.floor(Math.random() * poolCandidates.length)];
+        let minute = Math.floor(Math.random() * 90) + 1;
+        scorersList.push({ name: luckyPlayer, min: minute });
+
+        if(luckyPlayer !== "Autogol") {
+            if(!tournamentScorers[luckyPlayer]) tournamentScorers[luckyPlayer] = { team: teamName, goals: 0 };
+            tournamentScorers[luckyPlayer].goals++;
+        }
+    }
+    scorersList.sort((a,b) => a.min - b.min);
+    return scorersList.map(s => `${s.name} ${s.min}'`).join(', ');
 }
 
+function updateScorersTable() {
+    const body = document.getElementById('scorers-body');
+    let sorted = Object.entries(tournamentScorers).sort((a,b) => b[1].goals - a[1].goals).slice(0, 12);
+    
+    if(sorted.length === 0) {
+        body.innerHTML = `<tr><td colspan="3" style="text-align: center; color: var(--text-muted);">Nessun gol segnato</td></tr>`;
+        return;
+    }
+    body.innerHTML = '';
+    sorted.forEach(([name, data]) => {
+        body.innerHTML += `<tr><td><b>${name}</b></td><td>${data.team}</td><td class="txt-right fw-bold" style="color: var(--accent);">${data.goals}</td></tr>`;
+    });
+}
+
+function getGoals(rankA, rankB) {
+    const diff = (rankA - rankB) / 150;
+    const lambdaA = Math.max(0.4, 1.3 + diff); const lambdaB = Math.max(0.4, 1.3 - diff);
+    return { gA: poisson(lambdaA), gB: poisson(lambdaB) };
+}
 function poisson(lambda) {
     let L = Math.exp(-lambda), k = 0, p = 1;
-    do { k++; p *= Math.random(); } while (p > L);
-    return k - 1;
+    do { k++; p *= Math.random(); } while (p > L); return k - 1;
 }
 
 function simulateGroupStage() {
-    if (gameState.userStarters.length !== 11) { alert("Scegli 11 titolari!"); return; }
+    if (!gameState.squadSaved) { alert("Salva la formazione prima di procedere!"); return; }
     let totalQualified = []; let allThirds = []; let userPassed = false;
+    
+    const feedContainer = document.getElementById('feed-container');
+    feedContainer.innerHTML = '';
+    document.getElementById('group-matches-feed').style.display = 'block';
+    tournamentScorers = {}; 
 
     for (const [letter, teams] of Object.entries(initialGroups)) {
         let stats = teams.map(t => ({ ...t, points: 0, gf: 0, gs: 0, dr: 0, group: letter }));
@@ -615,19 +489,28 @@ function simulateGroupStage() {
                 let res = getGoals(stats[i].rank, stats[j].rank);
                 stats[i].gf += res.gA; stats[i].gs += res.gB; stats[j].gf += res.gB; stats[j].gs += res.gA;
                 if (res.gA > res.gB) stats[i].points += 3; else if (res.gA < res.gB) stats[j].points += 3; else { stats[i].points += 1; stats[j].points += 1; }
+
+                let textScorersA = generateScorers(stats[i].name, res.gA);
+                let textScorersB = generateScorers(stats[j].name, res.gB);
+
+                feedContainer.innerHTML += `
+                    <div class="feed-item">
+                        <div class="feed-teams"><span>${stats[i].flag} ${stats[i].name}</span> <span>${res.gA} - ${res.gB}</span> <span>${stats[j].name} ${stats[j].flag}</span></div>
+                        <div class="feed-scorers">
+                            ${textScorersA ? '⚽ ' + textScorersA : ''} ${textScorersB ? ' | ⚽ ' + textScorersB : ''}
+                            ${!textScorersA && !textScorersB ? 'Nessun marcatore' : ''}
+                        </div>
+                    </div>`;
             }
         }
-        stats.forEach(s => s.dr = s.gf - s.gs);
-        stats.sort((a, b) => b.points - a.points || b.dr - a.dr);
+        stats.forEach(s => s.dr = s.gf - s.gs); stats.sort((a, b) => b.points - a.points || b.dr - a.dr);
 
-        const tbody = document.getElementById(`group-body-${letter}`);
-        tbody.innerHTML = '';
+        const tbody = document.getElementById(`group-body-${letter}`); tbody.innerHTML = '';
         stats.forEach((s, idx) => {
             tbody.innerHTML += `<tr><td>${s.flag} ${s.name}</td><td class="txt-right">${s.dr > 0 ? '+' + s.dr : s.dr}</td><td class="txt-right fw-bold">${s.points}</td></tr>`;
             if(s.name === gameState.userTeam && idx < 2) userPassed = true;
         });
-        totalQualified.push({ team: stats[0] }); totalQualified.push({ team: stats[1] });
-        allThirds.push({ team: stats[2] });
+        totalQualified.push({ team: stats[0] }); totalQualified.push({ team: stats[1] }); allThirds.push({ team: stats[2] });
     }
 
     allThirds.sort((a, b) => b.team.points - a.team.dr);
@@ -639,21 +522,20 @@ function simulateGroupStage() {
     document.getElementById('btn-simulate-groups').disabled = true;
     document.getElementById('btn-next-round').disabled = false;
 
+    updateScorersTable();
     fillInitialBracket();
 
     if(!userPassed) {
         gameState.userIsEliminated = true;
-        updateStatusBanner("Eliminato ai Gironi! Attivata la MODALITÀ SPETTATORE. Continua a premere per vedere chi vince!", "spectator");
+        updateStatusBanner("Eliminato! Sei in MODALITÀ SPETTATORE.", "spectator");
     } else {
-        updateStatusBanner("Qualificato ai Sedicesimi! Premi per iniziare le gare a eliminazione diretta.", "success");
+        updateStatusBanner("Qualificato alla fase a eliminazione diretta!", "success");
     }
 }
 
 function initBlankBracket() {
-    renderBracketSlots('r32', 16, 'Sedicesimi');
-    renderBracketSlots('r16', 8, 'Ottavi');
-    renderBracketSlots('qf', 4, 'Quarti');
-    renderBracketSlots('sf', 2, 'Semifinali');
+    renderBracketSlots('r32', 16, 'Sedicesimi'); renderBracketSlots('r16', 8, 'Ottavi');
+    renderBracketSlots('qf', 4, 'Quarti'); renderBracketSlots('sf', 2, 'Semifinali');
     document.getElementById('m-f3').innerHTML = createMatchContentHTML('f3', '3° Posto');
     document.getElementById('m-f1').innerHTML = createMatchContentHTML('f1', 'Finale');
     gameState.bracket['f3'] = { t1: null, t2: null, s1: '', s2: '', w: null };
@@ -663,8 +545,7 @@ function initBlankBracket() {
 function renderBracketSlots(roundId, matchCount, roundLabel) {
     const container = document.getElementById(roundId); container.innerHTML = '';
     for(let i=0; i<matchCount; i++) {
-        let mId = `${roundId}_${i}`;
-        gameState.bracket[mId] = { t1: null, t2: null, s1: '', s2: '', w: null };
+        let mId = `${roundId}_${i}`; gameState.bracket[mId] = { t1: null, t2: null, s1: '', s2: '', w: null };
         container.innerHTML += `<div class="matchup" id="box-${mId}">${createMatchContentHTML(mId, roundLabel + " " + (i+1))}</div>`;
     }
 }
@@ -674,42 +555,12 @@ function createMatchContentHTML(id, label) {
 }
 
 function fillInitialBracket() {
-    let pool = [...gameState.qualifiedTeams];
-    
-    // Lista base provvisoria per i sedicesimi
-    let slotsT1 = [];
-    let slotsT2 = [];
-
-    for(let i = 0; i < 16; i++) {
-        slotsT1.push(pool[i] ? pool[i].team : null);
-        slotsT2.push(pool[31 - i] ? pool[31 - i].team : null);
-    }
-
-    // Algoritmo anti-stesso girone per le migliori terze
-    for(let i = 0; i < 16; i++) {
-        if(slotsT1[i] && slotsT2[i] && slotsT1[i].group === slotsT2[i].group) {
-            // Trovato conflitto di girone, cerchiamo uno scambio valido nei match successivi
-            for(let j = 0; j < 16; j++) {
-                if(i !== j && slotsT2[j]) {
-                    // Controlliamo se invertendo le sfidanti saniamo entrambi gli accoppiamenti
-                    if(slotsT1[i].group !== slotsT2[j].group && (!slotsT1[j] || slotsT1[j].group !== slotsT2[i].group)) {
-                        // Esegui lo scambio delle seconde squadre
-                        let temp = slotsT2[i];
-                        slotsT2[i] = slotsT2[j];
-                        slotsT2[j] = temp;
-                        break;
-                    }
-                }
-            }
-        }
-    }
-
-    // Applica le squadre corrette alla struttura del tabellone
+    let pool = [...gameState.qualifiedTeams]; let slotsT1 = []; let slotsT2 = [];
+    for(let i = 0; i < 16; i++) { slotsT1.push(pool[i] ? pool[i].team : null); slotsT2.push(pool[31 - i] ? pool[31 - i].team : null); }
     for(let i = 0; i < 16; i++) {
         gameState.bracket[`r32_${i}`].t1 = slotsT1[i];
         gameState.bracket[`r32_${i}`].t2 = slotsT2[i];
     }
-    
     renderState();
 }
 
@@ -748,33 +599,33 @@ function simulateNextRound() {
     }
 
     renderState();
+    updateScorersTable();
 
     if(userActive && userDefeated && !gameState.userIsEliminated) {
         gameState.userIsEliminated = true;
-        updateStatusBanner(`Sei stato eliminato nella fase: ${roundLabels[gameState.currentEliminationRound]}! Attivata Modalità Spettatore. Continua la simulazione.`, 'spectator');
-        gameState.currentEliminationRound++;
-        return;
+        updateStatusBanner(`Eliminato in ${roundLabels[gameState.currentEliminationRound]}! Spettatore attivo.`, 'spectator');
+        gameState.currentEliminationRound++; return;
     }
 
     if(gameState.currentEliminationRound === 4) {
         let f1 = gameState.bracket['f1']; let camp = (f1.w === 1) ? f1.t1 : f1.t2;
-        if(camp.name === gameState.userTeam) updateStatusBanner("🏆 CAMPIONE DEL MONDO! HAI VINTO LA COPPA!", "success");
-        else updateStatusBanner(`🏆 Torneo Terminato! Il ${camp.name} vince la Coppa del Mondo 2026!`, "game-over");
-        document.getElementById('btn-next-round').disabled = true;
-        return;
+        if(camp.name === gameState.userTeam) updateStatusBanner("🏆 SEI CAMPIONE DEL MONDO!", "success");
+        else updateStatusBanner(`🏆 Torneo Terminato! Vince il ${camp.name}`, "game-over");
+        document.getElementById('btn-next-round').disabled = true; return;
     }
 
     gameState.currentEliminationRound++;
-    updateStatusBanner(`Turno Calcolato! Prossimo step: ${roundLabels[gameState.currentEliminationRound]} ${gameState.userIsEliminated ? '(Spettatore)' : ''}`, gameState.userIsEliminated ? 'spectator' : 'success');
+    updateStatusBanner(`Turno Calcolato! Prossimo: ${roundLabels[gameState.currentEliminationRound]}`, gameState.userIsEliminated ? 'spectator' : 'success');
 }
 
 function executeMatch(mId) {
     let m = gameState.bracket[mId];
     if(m && m.t1 && m.t2 && m.w === null) {
-        let res = getGoals(m.t1.rank, m.t2.rank);
-        m.s1 = res.gA; m.s2 = res.gB;
+        let res = getGoals(m.t1.rank, m.t2.rank); m.s1 = res.gA; m.s2 = res.gB;
         if(res.gA === res.gB) { Math.random() > 0.5 ? m.s1++ : m.s2++; } 
         m.w = (m.s1 > m.s2) ? 1 : 2;
+        
+        generateScorers(m.t1.name, m.s1); generateScorers(m.t2.name, m.s2);
         promote(mId, (m.w === 1) ? m.t1 : m.t2, (m.w === 1) ? m.t2 : m.t1);
     }
 }
@@ -787,17 +638,16 @@ function promote(id, win, los) {
     else if(id.startsWith('sf_')) { if(idx===0) { gameState.bracket['f1'].t1 = win; gameState.bracket['f3'].t1 = los; } else { gameState.bracket['f1'].t2 = win; gameState.bracket['f3'].t2 = los; } }
 }
 
-function updateStatusBanner(text, type) {
-    const banner = document.getElementById('status-display');
-    banner.className = 'status-banner ' + type; banner.innerText = text;
-}
+function updateStatusBanner(text, type) { const banner = document.getElementById('status-display'); banner.className = 'status-banner ' + type; banner.style.display = 'block'; banner.innerText = text; }
 
 function resetAll() {
-    gameState = { groupsSimulated: false, currentEliminationRound: 0, bracket: {}, qualifiedTeams: [], userTeam: null, userStarters: [], userBench: [], userIsEliminated: false };
+    gameState = { groupsSimulated: false, currentEliminationRound: 0, bracket: {}, qualifiedTeams: [], userTeam: null, userStarters: [], userBench: [], userIsEliminated: false, squadSaved: false };
     document.getElementById('btn-simulate-groups').disabled = true; document.getElementById('btn-next-round').disabled = true;
     document.getElementById('user-team-select').disabled = false; document.getElementById('user-team-select').value = "";
+    document.getElementById('btn-save-squad').style.display = 'none'; document.getElementById('btn-save-squad').disabled = false;
     document.getElementById('management-panel').style.display = 'none'; document.getElementById('status-display').style.display = 'none';
-    initGroupsDisplay(); initBlankBracket();
+    document.getElementById('group-matches-feed').style.display = 'none';
+    tournamentScorers = {}; updateScorersTable(); initGroupsDisplay(); initBlankBracket();
 }
 </script>
 </body>
